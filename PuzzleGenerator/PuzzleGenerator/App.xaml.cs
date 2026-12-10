@@ -42,6 +42,8 @@ namespace PuzzleGenerator
         public App()
         {
             InitializeComponent();
+            UnhandledException += (sender, e) =>
+                System.Diagnostics.Debug.WriteLine(e.Exception);
         }
 
         /// <summary>

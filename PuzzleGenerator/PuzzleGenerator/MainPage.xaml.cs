@@ -24,12 +24,21 @@ namespace PuzzleGenerator
         public MainPage()
         {
             InitializeComponent();
+        }
+
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
             ContentFrame.Navigate(typeof(HomePage));
         }
 
         private void NavHomeButton_Click(object sender, RoutedEventArgs e)
         {
             ContentFrame.Navigate(typeof(HomePage));
+        }
+
+        private void NavWordSearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            ContentFrame.Navigate(typeof(WordSearchPage));
         }
 
         private void NavSettingsButton_Click(object sender, RoutedEventArgs e)
@@ -39,9 +48,9 @@ namespace PuzzleGenerator
 
         private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
         {
-            if (e.Content is ITitledPage page)
+            if (e.Content is ITitledPage page && App.Window is MainWindow window)
             {
-                ((MainWindow)App.Window).SetPageTitle(page.Title);
+                window.SetPageTitle(page.Title);
             }
         }
 

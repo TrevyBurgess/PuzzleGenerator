@@ -6,11 +6,12 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="using:PuzzleGenerator"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Loaded="Page_Loaded"
     mc:Ignorable="d">
 
     <Page.KeyboardAccelerators>
-        <KeyboardAccelerator Invoked="PaneResizeAccelerator_Invoked" Key="Left" Modifiers="Control" />
-        <KeyboardAccelerator Invoked="PaneResizeAccelerator_Invoked" Key="Right" Modifiers="Control" />
+        <KeyboardAccelerator Invoked="PaneResizeAccelerator_Invoked" Key="Left" Modifiers="Control,Menu" />
+        <KeyboardAccelerator Invoked="PaneResizeAccelerator_Invoked" Key="Right" Modifiers="Control,Menu" />
     </Page.KeyboardAccelerators>
 
     <SplitView
@@ -46,6 +47,18 @@
                         </StackPanel>
                     </Button>
                     <Button
+                        x:Name="NavWordSearchButton"
+                        AutomationProperties.Name="Word Search"
+                        Click="NavWordSearchButton_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Padding="14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon FontSize="16" Margin="0,0,10,0" Glyph="&#xE721;" />
+                            <TextBlock Text="Word Search" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button
                         x:Name="NavSettingsButton"
                         AutomationProperties.Name="Settings"
                         Click="NavSettingsButton_Click"
@@ -68,7 +81,7 @@
                     ManipulationMode="TranslateX"
                     PointerEntered="PaneResizeHandle_PointerEntered"
                     PointerExited="PaneResizeHandle_PointerExited"
-                    ToolTipService.ToolTip="Drag or press Ctrl+Left/Right to resize the navigation pane">
+                    ToolTipService.ToolTip="Drag or press Ctrl+Alt+Left/Right to resize the navigation pane">
                     <Border
                         Width="1"
                         HorizontalAlignment="Center"

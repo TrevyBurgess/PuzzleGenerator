@@ -17,7 +17,7 @@ Here are some the vibe code commands I used.
 
 
 # Games
-- Add a page called Word Search. This page will have Text box containing a list of possible words, fields for number of tiles across and dow, and a button to generate a Word Search puzzle.
+- Add a page called 'Word Search'. This page will have a TextBox containing a list of possible words. Each word is on a separate line. Add a Slider to define the number of rows and one for the number of columns. Add a button to generate a Word Search puzzle. 
 
 Soduko
 
