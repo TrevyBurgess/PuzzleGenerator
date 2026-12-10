@@ -46,6 +46,11 @@ namespace PuzzleGenerator
             ContentFrame.Navigate(typeof(SettingsPage));
         }
 
+        private void ContentFrame_NavigationFailed(object sender, NavigationFailedEventArgs e)
+        {
+            System.Diagnostics.Debug.WriteLine(e.Exception);
+        }
+
         private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
         {
             if (e.Content is ITitledPage page && App.Window is MainWindow window)

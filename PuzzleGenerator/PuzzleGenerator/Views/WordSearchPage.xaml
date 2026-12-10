@@ -95,7 +95,7 @@
             <TextBlock
                 x:Name="ErrorText"
                 AutomationProperties.LiveSetting="Assertive"
-                Foreground="{ThemeResource TextErrorThemeBrush}"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                 Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
                 TextWrapping="Wrap" />
 

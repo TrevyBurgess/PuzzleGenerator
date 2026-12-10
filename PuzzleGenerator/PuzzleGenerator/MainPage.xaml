@@ -91,7 +91,10 @@
         </SplitView.Pane>
 
         <SplitView.Content>
-            <Frame x:Name="ContentFrame" Navigated="ContentFrame_Navigated" />
+            <Frame
+                x:Name="ContentFrame"
+                Navigated="ContentFrame_Navigated"
+                NavigationFailed="ContentFrame_NavigationFailed" />
         </SplitView.Content>
     </SplitView>
 </Page>

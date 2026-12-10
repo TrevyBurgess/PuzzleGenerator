@@ -14,6 +14,8 @@ Here are some the vibe code commands I used.
 - Add code to Remember the state of the app
 - Add Home page
 - Update the title to show app title and page in the form "App name - Page name"
+- Add a test project to test the GUI
+
 
 
 # Games

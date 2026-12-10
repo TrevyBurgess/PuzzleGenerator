@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "GuiTestApp (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "GuiTestApp (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
