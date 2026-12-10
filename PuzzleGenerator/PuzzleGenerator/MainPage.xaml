@@ -8,8 +8,77 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Invoked="PaneResizeAccelerator_Invoked" Key="Left" Modifiers="Control" />
+        <KeyboardAccelerator Invoked="PaneResizeAccelerator_Invoked" Key="Right" Modifiers="Control" />
+    </Page.KeyboardAccelerators>
 
-        
-    </StackPanel>
+    <SplitView
+        x:Name="RootSplitView"
+        CompactPaneLength="48"
+        DisplayMode="CompactInline"
+        IsPaneOpen="{x:Bind ViewModel.IsPaneOpen, Mode=TwoWay}"
+        OpenPaneLength="{x:Bind ViewModel.OpenPaneLength, Mode=OneWay}">
+
+        <SplitView.Pane>
+            <Grid>
+                <StackPanel Padding="0,8" Spacing="4">
+                    <Button
+                    x:Name="TogglePaneButton"
+                    AutomationProperties.Name="Toggle navigation pane"
+                    Command="{x:Bind ViewModel.TogglePaneCommand}"
+                    HorizontalAlignment="Left"
+                    Margin="8"
+                    ToolTipService.ToolTip="Toggle navigation pane"
+                    VerticalAlignment="Top">
+                        <FontIcon FontSize="14" Glyph="&#xE700;" />
+                    </Button>
+                    <Button
+                        x:Name="NavHomeButton"
+                        AutomationProperties.Name="Home"
+                        Click="NavHomeButton_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Padding="14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon FontSize="16" Margin="0,0,10,0" Glyph="&#xE80F;" />
+                            <TextBlock Text="Home" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="NavSettingsButton"
+                        AutomationProperties.Name="Settings"
+                        Click="NavSettingsButton_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Padding="14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon FontSize="16" Margin="0,0,10,0" Glyph="&#xE713;" />
+                            <TextBlock Text="Settings" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <Border
+                    x:Name="PaneResizeHandle"
+                    AutomationProperties.Name="Resize navigation pane"
+                    Width="8"
+                    Background="Transparent"
+                    HorizontalAlignment="Right"
+                    ManipulationDelta="PaneResizeHandle_ManipulationDelta"
+                    ManipulationMode="TranslateX"
+                    PointerEntered="PaneResizeHandle_PointerEntered"
+                    PointerExited="PaneResizeHandle_PointerExited"
+                    ToolTipService.ToolTip="Drag or press Ctrl+Left/Right to resize the navigation pane">
+                    <Border
+                        Width="1"
+                        HorizontalAlignment="Center"
+                        Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                </Border>
+            </Grid>
+        </SplitView.Pane>
+
+        <SplitView.Content>
+            <Frame x:Name="ContentFrame" Navigated="ContentFrame_Navigated" />
+        </SplitView.Content>
+    </SplitView>
 </Page>

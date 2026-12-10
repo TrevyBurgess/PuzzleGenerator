@@ -24,5 +24,13 @@ namespace PuzzleGenerator
             // Navigate the root frame to the main page on startup.
             RootFrame.Navigate(typeof(MainPage));
         }
+
+        /// <summary>
+        /// Updates the window and title bar text to "<c>App name - Page name</c>".
+        /// </summary>
+        public void SetPageTitle(string pageTitle)
+        {
+            Title = AppTitleBar.Title = $"PuzzleGenerator - {pageTitle}";
+        }
     }
 }

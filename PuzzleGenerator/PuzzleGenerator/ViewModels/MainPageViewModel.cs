@@ -11,10 +11,31 @@ namespace PuzzleGenerator.ViewModels
     public partial class MainPageViewModel : ObservableObject
     {
         [ObservableProperty]
-        public partial string Greeting { get; set; } = "Hello, WinUI!";
+        public partial int Counter { get; set; }
+
+        public const double MinPaneWidth = 160;
+        public const double MaxPaneWidth = 400;
 
         [ObservableProperty]
-        public partial int Counter { get; set; }
+        public partial bool IsPaneOpen { get; set; }
+
+        [ObservableProperty]
+        public partial double OpenPaneLength { get; set; } = 200;
+
+        /// <summary>
+        /// Adjusts the SplitView pane width by <paramref name="delta"/> pixels,
+        /// clamped to <see cref="MinPaneWidth"/>–<see cref="MaxPaneWidth"/>.
+        /// </summary>
+        public void ResizePane(double delta)
+        {
+            OpenPaneLength = Math.Clamp(OpenPaneLength + delta, MinPaneWidth, MaxPaneWidth);
+        }
+
+        [RelayCommand]
+        private void TogglePane()
+        {
+            IsPaneOpen = !IsPaneOpen;
+        }
 
         [RelayCommand]
         private void Increment()

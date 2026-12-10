@@ -13,6 +13,10 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- No DeploymentManager.Initialize module initializer: it cannot run in an
+         unpackaged process (e.g. the MSTest testhost), and packaged launches get
+         the WindowsAppRuntime framework via the MSIX manifest dependency. -->
+    <WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
   </PropertyGroup>
 
   <ItemGroup>

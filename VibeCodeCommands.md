@@ -3,19 +3,32 @@
 
 Here are some the vibe code commands I used.
 
-
 # Initial setup
 - Create a 'WinUI MVVM App' project
-- Add a test project
+- Add a WinUI 3 Unit Test App
 
 # 1. General
 
+- Add a SplitView control to the MainPage
+- Allow user to adjust width of SplitView pane
+- Add code to Remember the state of the app
+- Add Home page
 - Update the title to show app title and page in the form "App name - Page name"
-- Add a test project
+
+
+# Games
+- Add a page called Word Search. This page will have Text box containing a list of possible words, fields for number of tiles across and dow, and a button to generate a Word Search puzzle.
+
+Soduko
 
 
 
-AAAAAAAAAAAAA
+
+
+
+
+
+
 
 
 
@@ -30,7 +43,6 @@ AAAAAAAAAAAAA
 
 # 2. Layout
 
-- Add Home page
 - Add a MenuBar at the top of the app
 - Add a CommandBar at the top of the app, below the MenuBar
 - Move the CommandBar to the left. Add a toggle to the settings to allow the user to move between left and right.
