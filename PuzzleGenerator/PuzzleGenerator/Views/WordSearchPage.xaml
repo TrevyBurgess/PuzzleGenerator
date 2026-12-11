@@ -26,6 +26,19 @@
                 ScrollViewer.VerticalScrollBarVisibility="Auto"
                 Text="{x:Bind ViewModel.WordsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="LoadWordsButton"
+                    AutomationProperties.Name="Load words from file"
+                    Command="{x:Bind ViewModel.LoadWordsCommand}"
+                    Content="Load from file…" />
+                <Button
+                    x:Name="SaveWordsButton"
+                    AutomationProperties.Name="Save words to file"
+                    Command="{x:Bind ViewModel.SaveWordsCommand}"
+                    Content="Save to file…" />
+            </StackPanel>
+
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -105,6 +118,23 @@
                 FontFamily="Cascadia Mono, Consolas"
                 IsTextSelectionEnabled="True"
                 Text="{x:Bind ViewModel.PuzzleText, Mode=OneWay}" />
+
+            <StackPanel
+                x:Name="WordListSection"
+                Spacing="4"
+                Visibility="{x:Bind ViewModel.WordListVisibility, Mode=OneWay}">
+                <TextBlock
+                    x:Name="WordListHeader"
+                    Style="{StaticResource SubtitleTextBlockStyle}"
+                    Text="Words in this puzzle" />
+                <TextBlock
+                    x:Name="WordListText"
+                    AutomationProperties.LabeledBy="{x:Bind WordListHeader}"
+                    AutomationProperties.LiveSetting="Polite"
+                    IsTextSelectionEnabled="True"
+                    Text="{x:Bind ViewModel.WordListText, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Page>

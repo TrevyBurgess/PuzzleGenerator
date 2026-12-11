@@ -63,6 +63,19 @@ namespace UnitTestApp
         }
 
         [TestMethod]
+        public void Generate_CrAndLfAndCrlfSeparators_PlacesEveryWord()
+        {
+            // The words TextBox normalizes pasted/loaded text to '\r', and files
+            // may carry '\n' or '\r\n' — all must split into separate words.
+            var grid = Generate("CAT\rDOG\nFISH\r\nBIRD", 12, 12);
+
+            foreach (var word in new[] { "CAT", "DOG", "FISH", "BIRD" })
+            {
+                Assert.IsTrue(ContainsWord(grid, word), $"Word '{word}' was not placed.");
+            }
+        }
+
+        [TestMethod]
         public void Generate_ZeroRows_Throws()
         {
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Generate("CAT", 0, 10));
@@ -78,6 +91,23 @@ namespace UnitTestApp
         }
 
         [TestMethod]
+        public void Generate_ReturnsWordsSortedAlphabetically()
+        {
+            var puzzle = GeneratePuzzle("ZEBRA\nAPPLE\nMANGO", 12, 12);
+
+            CollectionAssert.AreEqual(
+                new List<string> { "APPLE", "MANGO", "ZEBRA" }, puzzle.Words.ToList());
+        }
+
+        [TestMethod]
+        public void Generate_DedupesWords()
+        {
+            var puzzle = GeneratePuzzle("CAT\ncat\nCAT", 8, 8);
+
+            CollectionAssert.AreEqual(new List<string> { "CAT" }, puzzle.Words.ToList());
+        }
+
+        [TestMethod]
         public void ToText_FormatsSpaceSeparatedRows()
         {
             var grid = new char[,] { { 'A', 'B' }, { 'C', 'D' } };
@@ -86,6 +116,11 @@ namespace UnitTestApp
         }
 
         private static char[,] Generate(string wordsText, int rows, int columns, int seed = 42)
+        {
+            return GeneratePuzzle(wordsText, rows, columns, seed).Grid;
+        }
+
+        private static WordSearchResult GeneratePuzzle(string wordsText, int rows, int columns, int seed = 42)
         {
             return new WordSearchGenerator().Generate(wordsText, rows, columns, new Random(seed));
         }

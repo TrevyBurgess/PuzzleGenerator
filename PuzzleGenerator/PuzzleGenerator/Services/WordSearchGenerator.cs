@@ -19,17 +19,18 @@ namespace PuzzleGenerator.Services
         /// Generates a <paramref name="rows"/> by <paramref name="columns"/> grid
         /// containing one word per line of <paramref name="wordsText"/>.
         /// </summary>
+        /// <returns>The grid and the words placed in it, sorted alphabetically.</returns>
         /// <exception cref="InvalidOperationException">
         /// The word list is empty, a word contains non-letters, or a word cannot
         /// be placed in the requested grid.
         /// </exception>
-        public char[,] Generate(string wordsText, int rows, int columns, Random? random = null)
+        public WordSearchResult Generate(string wordsText, int rows, int columns, Random? random = null)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(rows);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(columns);
 
             var words = (wordsText ?? string.Empty)
-                .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(word => word.ToUpperInvariant())
                 .Distinct()
                 .OrderByDescending(word => word.Length)
@@ -74,7 +75,7 @@ namespace PuzzleGenerator.Services
                 }
             }
 
-            return grid;
+            return new WordSearchResult(grid, words.Order(StringComparer.Ordinal).ToArray());
         }
 
         /// <summary>Formats a grid as space-separated letters, one row per line.</summary>
