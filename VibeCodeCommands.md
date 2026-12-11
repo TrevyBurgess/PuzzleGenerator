@@ -19,8 +19,6 @@ Here are some the vibe code commands I used.
 - Remember state of SplitView pane
 - Set font size of PuzzleText to 30
 
-
-
 # Games - Word Search
 - Add a page called 'Word Search'. This page will have a TextBox containing a list of possible words. Each word is on a separate line. Add a Slider to define the number of rows and one for the number of columns. Add a button to generate a Word Search puzzle.
 - Add a button to load the word list from a text file
@@ -31,6 +29,9 @@ Here are some the vibe code commands I used.
 - When generating the word search puzzle, randomly choose words from the words list. Continue until no words can fit, and then generate what you have. Only use each word once.
 - Don't show error messages if you can't fit all words
 
+# Games - Soduko
+
+- Add a page called 'Soduko'. When generate button is pressed, generate a Soduko puzzle. Make sure it has a unique solution
 
 
 
@@ -40,9 +41,36 @@ Here are some the vibe code commands I used.
 
 
 
-Soduko
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- Add a button to load the word list from a text file
+- Add a button to save the word list to a text file
+- When the Word Search puzzle is generated, place all words used in the puzzle into an alphabetically sorted list below the generated puzzle.
+- Add a save button to save the generated puzzle and list of words used as a PNG image. Use minimum width of 1280 pixels
+- Remember the Row size and column size
+- When generating the word search puzzle, randomly choose words from the words list. Continue until no words can fit, and then generate what you have. Only use each word once.
+- Don't show error messages if you can't fit all words 
 
 
 
