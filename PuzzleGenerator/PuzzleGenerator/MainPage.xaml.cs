@@ -43,6 +43,11 @@ namespace PuzzleGenerator
             ContentFrame.Navigate(typeof(WordSearchPage));
         }
 
+        private void NavSodukoButton_Click(object sender, RoutedEventArgs e)
+        {
+            ContentFrame.Navigate(typeof(SodukoPage));
+        }
+
         private void NavSettingsButton_Click(object sender, RoutedEventArgs e)
         {
             ContentFrame.Navigate(typeof(SettingsPage));

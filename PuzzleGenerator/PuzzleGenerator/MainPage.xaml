@@ -59,6 +59,18 @@
                         </StackPanel>
                     </Button>
                     <Button
+                        x:Name="NavSodukoButton"
+                        AutomationProperties.Name="Soduko"
+                        Click="NavSodukoButton_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Padding="14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon FontSize="16" Margin="0,0,10,0" Glyph="&#xF0E2;" />
+                            <TextBlock Text="Soduko" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button
                         x:Name="NavSettingsButton"
                         AutomationProperties.Name="Settings"
                         Click="NavSettingsButton_Click"

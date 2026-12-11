@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PuzzleGenerator.Views.SodukoPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:PuzzleGenerator.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer>
+        <StackPanel Padding="16" Spacing="12">
+            <TextBlock
+                x:Name="TitleText"
+                Style="{StaticResource TitleTextBlockStyle}"
+                Text="{x:Bind ViewModel.Title, Mode=OneWay}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="GenerateButton"
+                    AutomationProperties.Name="Generate Soduko puzzle"
+                    Command="{x:Bind ViewModel.GenerateCommand}"
+                    Content="Generate puzzle"
+                    Style="{StaticResource AccentButtonStyle}" />
+                <Button
+                    x:Name="SavePngButton"
+                    AutomationProperties.Name="Save puzzle as PNG image"
+                    Command="{x:Bind ViewModel.SavePngCommand}"
+                    Content="Save PNG…" />
+            </StackPanel>
+
+            <TextBlock
+                x:Name="ErrorText"
+                AutomationProperties.LiveSetting="Assertive"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                TextWrapping="Wrap" />
+
+            <TextBlock
+                x:Name="PuzzleText"
+                AutomationProperties.LiveSetting="Polite"
+                FontFamily="Cascadia Mono, Consolas"
+                FontSize="30"
+                IsTextSelectionEnabled="True"
+                Text="{x:Bind ViewModel.PuzzleText, Mode=OneWay}" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

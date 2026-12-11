@@ -7,7 +7,9 @@ WinUI 3 desktop app. .NET 10, Windows App SDK 1.8, single-project MSIX packaging
 - `PuzzleGenerator/` — app project (`PuzzleGenerator.csproj`)
   - `App.xaml(.cs)` — entry point; statics `App.Window`, `App.DispatcherQueue`, `App.WindowHandle` for interop
   - `MainWindow.xaml(.cs)` — shell window (Mica backdrop, `TitleBar`, root `Frame`); keep it thin
-  - `MainPage.xaml(.cs)` — primary page; add new UI as sibling pages, not in MainWindow
+  - `MainPage.xaml(.cs)` — primary page; add new UI as sibling pages (`Views/`), not in MainWindow
+  - `Views/` — `HomePage`, `WordSearchPage`, `SodukoPage`, `SettingsPage`; each implements `ITitledPage` and gets a `Nav*Button` in `MainPage.xaml`
+  - `Services/` — puzzle engines: `WordSearchGenerator`, `SudokuGenerator` (dig-to-unique-solution; its `CountSolutions` solver uses fewest-candidates-first cell ordering — first-empty ordering is too slow for uniqueness proofs)
   - `ViewModels/` — view models using CommunityToolkit.Mvvm source generators
 - `UnitTestApp/` — MSTest project; runs via `dotnet test` or VS Test Explorer
 - `GuiTestApp/` — packaged MSTest app for tests that need a real UI thread/visual tree. `[GuiTestMethod]` reports Inconclusive under `dotnet test` (no dispatcher in testhost); run tests via VS Test Explorer, or boot the harness with `dotnet run -p:Platform=x64`

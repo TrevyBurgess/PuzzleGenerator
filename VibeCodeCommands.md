@@ -32,9 +32,9 @@ Here are some the vibe code commands I used.
 # Games - Soduko
 
 - Add a page called 'Soduko'. When generate button is pressed, generate a Soduko puzzle. Make sure it has a unique solution
-
-
-
+- Place a standard soduko box around the generated numbers. Remove the dots
+- Add sub boxes like a real sudoku puzzle
+- Add a save button to save the generated puzzle as a PNG image. Use minimum width of 1280 pixels
 
 
 

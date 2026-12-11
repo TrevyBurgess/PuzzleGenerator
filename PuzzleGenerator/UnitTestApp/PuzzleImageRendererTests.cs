@@ -39,7 +39,26 @@ namespace UnitTestApp
         public void RenderPng_NullPuzzle_Throws()
         {
             Assert.ThrowsExactly<ArgumentNullException>(
-                () => new PuzzleImageRenderer().RenderPng(null!));
+                () => new PuzzleImageRenderer().RenderPng((WordSearchResult)null!));
+        }
+
+        [TestMethod]
+        public void RenderPng_Sudoku_ProducesPngAtLeastMinimumWidth()
+        {
+            var puzzle = new SudokuGenerator().Generate(new Random(9));
+
+            var png = new PuzzleImageRenderer().RenderPng(puzzle);
+
+            Assert.AreEqual(0x89, png[0]);
+            Assert.AreEqual((byte)'P', png[1]);
+            Assert.IsTrue(PngWidth(png) >= 1280, $"width was {PngWidth(png)}");
+        }
+
+        [TestMethod]
+        public void RenderPng_SudokuNull_Throws()
+        {
+            Assert.ThrowsExactly<ArgumentNullException>(
+                () => new PuzzleImageRenderer().RenderPng((SudokuResult)null!));
         }
     }
 }
