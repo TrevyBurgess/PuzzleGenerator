@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PuzzleGenerator.Services;
 
 namespace PuzzleGenerator.ViewModels
 {
@@ -10,6 +11,19 @@ namespace PuzzleGenerator.ViewModels
     /// </summary>
     public partial class MainPageViewModel : ObservableObject
     {
+        private readonly IDictionary<string, object>? _settings;
+
+        public MainPageViewModel(IDictionary<string, object>? settings = null)
+        {
+            _settings = settings;
+            if (settings is not null
+                && SplitViewSettingsService.TryRead(settings, out bool isPaneOpen, out double openPaneLength))
+            {
+                IsPaneOpen = isPaneOpen;
+                OpenPaneLength = Math.Clamp(openPaneLength, MinPaneWidth, MaxPaneWidth);
+            }
+        }
+
         [ObservableProperty]
         public partial int Counter { get; set; }
 
@@ -21,6 +35,18 @@ namespace PuzzleGenerator.ViewModels
 
         [ObservableProperty]
         public partial double OpenPaneLength { get; set; } = 200;
+
+        partial void OnIsPaneOpenChanged(bool value) => SavePaneState();
+
+        partial void OnOpenPaneLengthChanged(double value) => SavePaneState();
+
+        private void SavePaneState()
+        {
+            if (_settings is not null)
+            {
+                SplitViewSettingsService.Write(_settings, IsPaneOpen, OpenPaneLength);
+            }
+        }
 
         /// <summary>
         /// Adjusts the SplitView pane width by <paramref name="delta"/> pixels,

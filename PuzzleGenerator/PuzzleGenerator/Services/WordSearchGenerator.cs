@@ -17,12 +17,18 @@ namespace PuzzleGenerator.Services
 
         /// <summary>
         /// Generates a <paramref name="rows"/> by <paramref name="columns"/> grid
-        /// containing one word per line of <paramref name="wordsText"/>.
+        /// containing a random selection of the words in <paramref name="wordsText"/>
+        /// (one word per line). Words are tried once each in random order until no
+        /// more fit; words that can't be placed are skipped and reported in
+        /// <see cref="WordSearchResult.UnplacedWords"/>.
         /// </summary>
-        /// <returns>The grid and the words placed in it, sorted alphabetically.</returns>
+        /// <returns>
+        /// The grid, the words placed in it, and the words left out — each sorted
+        /// alphabetically.
+        /// </returns>
         /// <exception cref="InvalidOperationException">
-        /// The word list is empty, a word contains non-letters, or a word cannot
-        /// be placed in the requested grid.
+        /// The word list is empty, a word contains non-letters, or none of the
+        /// words could be placed in the requested grid.
         /// </exception>
         public WordSearchResult Generate(string wordsText, int rows, int columns, Random? random = null)
         {
@@ -33,7 +39,6 @@ namespace PuzzleGenerator.Services
                 .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(word => word.ToUpperInvariant())
                 .Distinct()
-                .OrderByDescending(word => word.Length)
                 .ToList();
 
             if (words.Count == 0)
@@ -46,22 +51,31 @@ namespace PuzzleGenerator.Services
                 {
                     throw new InvalidOperationException($"'{word}' contains characters that aren't letters.");
                 }
-                if (word.Length > Math.Max(rows, columns))
-                {
-                    throw new InvalidOperationException($"'{word}' doesn't fit in a {rows} by {columns} grid.");
-                }
             }
 
             random ??= Random.Shared;
             var grid = new char[rows, columns];
+            int longestFit = Math.Max(rows, columns);
 
+            Shuffle(words, random);
+            var placed = new List<string>(words.Count);
+            var unplaced = new List<string>();
             foreach (var word in words)
             {
-                if (!TryPlace(grid, word, random))
+                if (word.Length <= longestFit && TryPlace(grid, word, random))
                 {
-                    throw new InvalidOperationException(
-                        $"Couldn't place '{word}' in a {rows} by {columns} grid. Try a larger grid.");
+                    placed.Add(word);
                 }
+                else
+                {
+                    unplaced.Add(word);
+                }
+            }
+
+            if (placed.Count == 0)
+            {
+                throw new InvalidOperationException(
+                    $"None of the words fit in a {rows} by {columns} grid. Try a larger grid or shorter words.");
             }
 
             for (int row = 0; row < rows; row++)
@@ -75,7 +89,19 @@ namespace PuzzleGenerator.Services
                 }
             }
 
-            return new WordSearchResult(grid, words.Order(StringComparer.Ordinal).ToArray());
+            return new WordSearchResult(grid, placed.Order(StringComparer.Ordinal).ToArray())
+            {
+                UnplacedWords = unplaced.Order(StringComparer.Ordinal).ToArray(),
+            };
+        }
+
+        private static void Shuffle(List<string> words, Random random)
+        {
+            for (int i = words.Count - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                (words[i], words[j]) = (words[j], words[i]);
+            }
         }
 
         /// <summary>Formats a grid as space-separated letters, one row per line.</summary>

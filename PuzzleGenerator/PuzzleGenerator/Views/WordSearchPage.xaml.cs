@@ -8,12 +8,14 @@ namespace PuzzleGenerator.Views
     /// </summary>
     public sealed partial class WordSearchPage : Page, ITitledPage
     {
-        public WordSearchPageViewModel ViewModel { get; } = new();
+        public WordSearchPageViewModel ViewModel { get; }
 
         public string Title => ViewModel.Title;
 
         public WordSearchPage()
         {
+            ViewModel = new WordSearchPageViewModel(
+                settings: Windows.Storage.ApplicationData.Current.LocalSettings.Values);
             InitializeComponent();
         }
     }

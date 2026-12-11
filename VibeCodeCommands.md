@@ -11,15 +11,34 @@ Here are some the vibe code commands I used.
 
 - Add a SplitView control to the MainPage
 - Allow user to adjust width of SplitView pane
-- Add code to Remember the state of the app
-- Add Home page
+- Add code to remember the state of the app
+- Add home page
 - Update the title to show app title and page in the form "App name - Page name"
 - Add a test project to test the GUI
+- Remember the position of the app
+- Remember state of SplitView pane
+- Set font size of PuzzleText to 30
 
 
 
-# Games
-- Add a page called 'Word Search'. This page will have a TextBox containing a list of possible words. Each word is on a separate line. Add a Slider to define the number of rows and one for the number of columns. Add a button to generate a Word Search puzzle. 
+# Games - Word Search
+- Add a page called 'Word Search'. This page will have a TextBox containing a list of possible words. Each word is on a separate line. Add a Slider to define the number of rows and one for the number of columns. Add a button to generate a Word Search puzzle.
+- Add a button to load the word list from a text file
+- Add a button to save the word list to a text file
+- When the Word Search puzzle is generated, place all words used in the puzzle into an alphabetically sorted list below the generated puzzle.
+- Add a save button to save the generated puzzle and list of words used as a PNG image. Use minimum width of 1280 pixels
+- Remember the Row size and column size
+- When generating the word search puzzle, randomly choose words from the words list. Continue until no words can fit, and then generate what you have. Only use each word once.
+- Don't show error messages if you can't fit all words
+
+
+
+
+
+
+
+
+
 
 Soduko
 

@@ -5,9 +5,10 @@ using WinRT.Interop;
 namespace PuzzleGenerator.Services
 {
     /// <summary>
-    /// Picks <c>.txt</c> files with <see cref="FileOpenPicker"/>/<see cref="FileSavePicker"/>.
+    /// Picks files with <see cref="FileOpenPicker"/>/<see cref="FileSavePicker"/> and
+    /// reads or writes their contents.
     /// </summary>
-    public class TextFilePicker : ITextFilePicker
+    public class FilePicker : IFilePicker
     {
         public async Task<string?> PickTextFileAsync()
         {
@@ -37,6 +38,24 @@ namespace PuzzleGenerator.Services
                 return false;
             }
             await FileIO.WriteTextAsync(file, text);
+            return true;
+        }
+
+        public async Task<bool> SavePngFileAsync(byte[] pngData)
+        {
+            var picker = new FileSavePicker
+            {
+                SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+                SuggestedFileName = "puzzle",
+            };
+            picker.FileTypeChoices.Add("PNG image", [".png"]);
+            InitializeWithWindow.Initialize(picker, App.WindowHandle);
+            var file = await picker.PickSaveFileAsync();
+            if (file is null)
+            {
+                return false;
+            }
+            await FileIO.WriteBytesAsync(file, pngData);
             return true;
         }
     }

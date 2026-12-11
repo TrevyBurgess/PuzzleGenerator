@@ -57,6 +57,36 @@ namespace UnitTestApp
         }
 
         [TestMethod]
+        public void Generate_WordTooLong_IsSkippedAndReported()
+        {
+            var puzzle = GeneratePuzzle("CAT\nSUPERCALIFRAGILISTIC\nDOG", 8, 8);
+
+            CollectionAssert.AreEqual(new List<string> { "CAT", "DOG" }, puzzle.Words.ToList());
+            CollectionAssert.AreEqual(
+                new List<string> { "SUPERCALIFRAGILISTIC" }, puzzle.UnplacedWords.ToList());
+            Assert.IsTrue(ContainsWord(puzzle.Grid, "CAT"));
+            Assert.IsTrue(ContainsWord(puzzle.Grid, "DOG"));
+        }
+
+        [TestMethod]
+        public void Generate_MoreWordsThanFit_PlacesWhatFits()
+        {
+            // 24 letters can't all fit a 3x6 grid (18 cells).
+            var words = new[] { "APPLE", "BERRY", "CHERRY", "GRAPE", "LEMON", "MANGO" };
+
+            var puzzle = GeneratePuzzle(string.Join('\n', words), 3, 6);
+
+            Assert.IsTrue(puzzle.Words.Count > 0, "At least one word should be placed.");
+            Assert.IsTrue(puzzle.UnplacedWords.Count > 0, "Not all words can fit a 3x6 grid.");
+            var all = puzzle.Words.Concat(puzzle.UnplacedWords).ToList();
+            CollectionAssert.AreEquivalent(words.ToList(), all);
+            foreach (var word in puzzle.Words)
+            {
+                Assert.IsTrue(ContainsWord(puzzle.Grid, word), $"Word '{word}' was not placed.");
+            }
+        }
+
+        [TestMethod]
         public void Generate_WordWithNonLetters_Throws()
         {
             Assert.ThrowsExactly<InvalidOperationException>(() => Generate("ABC123", 10, 10));

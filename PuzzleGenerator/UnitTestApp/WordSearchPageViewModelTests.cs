@@ -1,4 +1,3 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PuzzleGenerator.Services;
 using PuzzleGenerator.ViewModels;
 
@@ -54,9 +53,24 @@ namespace UnitTestApp
         }
 
         [TestMethod]
+        public void GenerateCommand_WordLeftOut_GeneratesWithoutError()
+        {
+            var viewModel = new WordSearchPageViewModel
+            {
+                WordsText = "CAT\nSUPERCALIFRAGILISTIC"
+            };
+
+            viewModel.GenerateCommand.Execute(null);
+
+            Assert.IsTrue(viewModel.HasPuzzle);
+            Assert.AreEqual("CAT", viewModel.WordListText);
+            Assert.IsTrue(string.IsNullOrEmpty(viewModel.ErrorMessage));
+        }
+
+        [TestMethod]
         public async Task LoadWordsCommand_FilePicked_ReplacesWordsText()
         {
-            var viewModel = new WordSearchPageViewModel(new StubTextFilePicker("APPLE\nBANANA"));
+            var viewModel = new WordSearchPageViewModel(new StubFilePicker("APPLE\nBANANA"));
 
             await viewModel.LoadWordsCommand.ExecuteAsync(null);
 
@@ -66,7 +80,7 @@ namespace UnitTestApp
         [TestMethod]
         public async Task LoadWordsCommand_Cancelled_KeepsWordsText()
         {
-            var viewModel = new WordSearchPageViewModel(new StubTextFilePicker((string?)null))
+            var viewModel = new WordSearchPageViewModel(new StubFilePicker((string?)null))
             {
                 WordsText = "CHERRY"
             };
@@ -79,7 +93,7 @@ namespace UnitTestApp
         [TestMethod]
         public async Task LoadWordsCommand_PickerThrows_SetsErrorMessage()
         {
-            var viewModel = new WordSearchPageViewModel(new StubTextFilePicker(new IOException("disk gone")));
+            var viewModel = new WordSearchPageViewModel(new StubFilePicker(new IOException("disk gone")));
 
             await viewModel.LoadWordsCommand.ExecuteAsync(null);
 
@@ -100,9 +114,53 @@ namespace UnitTestApp
         }
 
         [TestMethod]
+        public void Constructor_SavedDimensions_RestoresRowsAndColumns()
+        {
+            var settings = new Dictionary<string, object>
+            {
+                ["WordSearchRows"] = 15,
+                ["WordSearchColumns"] = 9,
+            };
+
+            var viewModel = new WordSearchPageViewModel(settings: settings);
+
+            Assert.AreEqual(15, viewModel.Rows);
+            Assert.AreEqual(9, viewModel.Columns);
+        }
+
+        [TestMethod]
+        public void Constructor_OutOfRangeDimensions_ClampsToSliderBounds()
+        {
+            var settings = new Dictionary<string, object>
+            {
+                ["WordSearchRows"] = 999,
+                ["WordSearchColumns"] = 0,
+            };
+
+            var viewModel = new WordSearchPageViewModel(settings: settings);
+
+            Assert.AreEqual(viewModel.MaximumGridSize, viewModel.Rows);
+            Assert.AreEqual(viewModel.MinimumGridSize, viewModel.Columns);
+        }
+
+        [TestMethod]
+        public void RowsAndColumns_Change_WritesToSettings()
+        {
+            var settings = new Dictionary<string, object>();
+            _ = new WordSearchPageViewModel(settings: settings)
+            {
+                Rows = 18,
+                Columns = 22
+            };
+
+            Assert.AreEqual(18, settings["WordSearchRows"]);
+            Assert.AreEqual(22, settings["WordSearchColumns"]);
+        }
+
+        [TestMethod]
         public async Task SaveWordsCommand_FilePicked_SavesWordsText()
         {
-            var picker = new StubTextFilePicker((string?)null);
+            var picker = new StubFilePicker((string?)null);
             var viewModel = new WordSearchPageViewModel(picker)
             {
                 WordsText = "APPLE\nBANANA"
@@ -117,7 +175,7 @@ namespace UnitTestApp
         [TestMethod]
         public async Task SaveWordsCommand_Cancelled_NoErrorMessage()
         {
-            var picker = new StubTextFilePicker((string?)null) { SaveResult = false };
+            var picker = new StubFilePicker((string?)null) { SaveResult = false };
             var viewModel = new WordSearchPageViewModel(picker);
 
             await viewModel.SaveWordsCommand.ExecuteAsync(null);
@@ -128,23 +186,62 @@ namespace UnitTestApp
         [TestMethod]
         public async Task SaveWordsCommand_PickerThrows_SetsErrorMessage()
         {
-            var viewModel = new WordSearchPageViewModel(new StubTextFilePicker(new IOException("disk gone")));
+            var viewModel = new WordSearchPageViewModel(new StubFilePicker(new IOException("disk gone")));
 
             await viewModel.SaveWordsCommand.ExecuteAsync(null);
 
             Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.ErrorMessage));
         }
 
-        private sealed class StubTextFilePicker : ITextFilePicker
+        [TestMethod]
+        public void SavePngCommand_BeforeGenerate_IsDisabled()
+        {
+            var viewModel = new WordSearchPageViewModel(new StubFilePicker((string?)null));
+
+            Assert.IsFalse(viewModel.SavePngCommand.CanExecute(null));
+        }
+
+        [TestMethod]
+        public async Task SavePngCommand_AfterGenerate_SavesPngBytes()
+        {
+            var picker = new StubFilePicker((string?)null);
+            var viewModel = new WordSearchPageViewModel(picker);
+
+            viewModel.GenerateCommand.Execute(null);
+            Assert.IsTrue(viewModel.SavePngCommand.CanExecute(null));
+            await viewModel.SavePngCommand.ExecuteAsync(null);
+
+            Assert.IsNotNull(picker.SavedPng);
+            Assert.IsGreaterThan(8, picker.SavedPng.Length);
+            Assert.AreEqual(0x89, picker.SavedPng[0]);
+            Assert.AreEqual((byte)'P', picker.SavedPng[1]);
+            Assert.IsTrue(string.IsNullOrEmpty(viewModel.ErrorMessage));
+        }
+
+        [TestMethod]
+        public async Task SavePngCommand_PickerThrows_SetsErrorMessage()
+        {
+            var picker = new StubFilePicker(new IOException("disk gone"));
+            var viewModel = new WordSearchPageViewModel(picker);
+
+            viewModel.GenerateCommand.Execute(null);
+            await viewModel.SavePngCommand.ExecuteAsync(null);
+
+            Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.ErrorMessage));
+        }
+
+        private sealed class StubFilePicker : IFilePicker
         {
             private readonly string? _text;
             private readonly Exception? _exception;
 
-            public StubTextFilePicker(string? text) => _text = text;
+            public StubFilePicker(string? text) => _text = text;
 
-            public StubTextFilePicker(Exception exception) => _exception = exception;
+            public StubFilePicker(Exception exception) => _exception = exception;
 
             public string? SavedText { get; private set; }
+
+            public byte[]? SavedPng { get; private set; }
 
             public bool SaveResult { get; set; } = true;
 
@@ -158,6 +255,16 @@ namespace UnitTestApp
                     return Task.FromException<bool>(_exception);
                 }
                 SavedText = text;
+                return Task.FromResult(SaveResult);
+            }
+
+            public Task<bool> SavePngFileAsync(byte[] pngData)
+            {
+                if (_exception is not null)
+                {
+                    return Task.FromException<bool>(_exception);
+                }
+                SavedPng = pngData;
                 return Task.FromResult(SaveResult);
             }
         }

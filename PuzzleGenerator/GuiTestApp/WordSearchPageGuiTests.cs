@@ -1,7 +1,6 @@
 using GuiTestApp.Utilities;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PuzzleGenerator.Views;
 
 namespace GuiTestApp

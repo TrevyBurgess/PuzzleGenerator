@@ -19,10 +19,12 @@ namespace PuzzleGenerator
     {
         private const double PaneResizeKeyboardStep = 16;
 
-        public MainPageViewModel ViewModel { get; } = new();
+        public MainPageViewModel ViewModel { get; }
 
         public MainPage()
         {
+            ViewModel = new MainPageViewModel(
+                Windows.Storage.ApplicationData.Current.LocalSettings.Values);
             InitializeComponent();
         }
 

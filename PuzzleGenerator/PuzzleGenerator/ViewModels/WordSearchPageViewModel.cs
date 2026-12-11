@@ -13,14 +13,27 @@ namespace PuzzleGenerator.ViewModels
     {
         private readonly WordSearchPageModel _model = new();
         private readonly WordSearchGenerator _generator = new();
-        private readonly ITextFilePicker _filePicker;
+        private readonly PuzzleImageRenderer _imageRenderer = new();
+        private readonly IFilePicker _filePicker;
+        private readonly IDictionary<string, object>? _settings;
+        private WordSearchResult? _puzzle;
 
-        public WordSearchPageViewModel(ITextFilePicker? filePicker = null)
+        public WordSearchPageViewModel(IFilePicker? filePicker = null, IDictionary<string, object>? settings = null)
         {
-            _filePicker = filePicker ?? new TextFilePicker();
+            _filePicker = filePicker ?? new FilePicker();
+            _settings = settings;
             WordsText = _model.WordsText;
-            Rows = _model.DefaultRows;
-            Columns = _model.DefaultColumns;
+            if (settings is not null
+                && WordSearchSettingsService.TryRead(settings, out int rows, out int columns))
+            {
+                Rows = Math.Clamp(rows, (int)MinimumGridSize, (int)MaximumGridSize);
+                Columns = Math.Clamp(columns, (int)MinimumGridSize, (int)MaximumGridSize);
+            }
+            else
+            {
+                Rows = _model.DefaultRows;
+                Columns = _model.DefaultColumns;
+            }
         }
 
         public string Title => _model.Title;
@@ -42,6 +55,10 @@ namespace PuzzleGenerator.ViewModels
         public partial string PuzzleText { get; set; } = string.Empty;
 
         [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(SavePngCommand))]
+        public partial bool HasPuzzle { get; set; }
+
+        [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(WordListVisibility))]
         public partial string WordListText { get; set; } = string.Empty;
 
@@ -52,6 +69,18 @@ namespace PuzzleGenerator.ViewModels
 
         [ObservableProperty]
         public partial string ErrorMessage { get; set; } = string.Empty;
+
+        partial void OnRowsChanged(double value) => SaveDimensions();
+
+        partial void OnColumnsChanged(double value) => SaveDimensions();
+
+        private void SaveDimensions()
+        {
+            if (_settings is not null)
+            {
+                WordSearchSettingsService.Write(_settings, (int)Rows, (int)Columns);
+            }
+        }
 
         [RelayCommand]
         private async Task LoadWordsAsync()
@@ -68,6 +97,20 @@ namespace PuzzleGenerator.ViewModels
             {
                 Debug.WriteLine(ex);
                 ErrorMessage = $"Could not load words: {ex.Message}";
+            }
+        }
+
+        [RelayCommand(CanExecute = nameof(HasPuzzle))]
+        private async Task SavePngAsync()
+        {
+            try
+            {
+                await _filePicker.SavePngFileAsync(_imageRenderer.RenderPng(_puzzle!));
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+                ErrorMessage = $"Could not save the puzzle image: {ex.Message}";
             }
         }
 
@@ -93,6 +136,8 @@ namespace PuzzleGenerator.ViewModels
                 var puzzle = _generator.Generate(WordsText, (int)Rows, (int)Columns);
                 PuzzleText = WordSearchGenerator.ToText(puzzle.Grid);
                 WordListText = string.Join(", ", puzzle.Words);
+                _puzzle = puzzle;
+                HasPuzzle = true;
                 ErrorMessage = string.Empty;
             }
             catch (Exception ex)
