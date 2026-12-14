@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PuzzleGenerator.Views.WordSearchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:PuzzleGenerator.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <ScrollViewer>
+        <StackPanel Padding="16" Spacing="12">
+            <TextBlock
+                x:Name="TitleText"
+                Style="{StaticResource TitleTextBlockStyle}"
+                Text="{x:Bind ViewModel.Title, Mode=OneWay}" />
+
+            <TextBox
+                x:Name="WordsTextBox"
+                AcceptsReturn="True"
+                AutomationProperties.Name="Words, one per line"
+                Header="Words (one per line)"
+                IsSpellCheckEnabled="False"
+                IsTextPredictionEnabled="False"
+                MinHeight="120"
+                ScrollViewer.VerticalScrollBarVisibility="Auto"
+                Text="{x:Bind ViewModel.WordsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="LoadWordsButton"
+                    AutomationProperties.Name="Load words from file"
+                    Command="{x:Bind ViewModel.LoadWordsCommand}"
+                    Content="Load from file…" />
+                <Button
+                    x:Name="SaveWordsButton"
+                    AutomationProperties.Name="Save words to file"
+                    Command="{x:Bind ViewModel.SaveWordsCommand}"
+                    Content="Save to file…" />
+            </StackPanel>
+
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="32" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock
+                    x:Name="RowsLabel"
+                    Grid.Row="0"
+                    Text="Rows"
+                    VerticalAlignment="Center" />
+                <Slider
+                    x:Name="RowsSlider"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    AutomationProperties.LabeledBy="{x:Bind RowsLabel}"
+                    Maximum="{x:Bind ViewModel.MaximumGridSize, Mode=OneWay}"
+                    Minimum="{x:Bind ViewModel.MinimumGridSize, Mode=OneWay}"
+                    SnapsTo="StepValues"
+                    StepFrequency="1"
+                    Value="{x:Bind ViewModel.Rows, Mode=TwoWay}" />
+                <TextBlock
+                    x:Name="RowsValue"
+                    Grid.Row="0"
+                    Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    Text="{x:Bind ViewModel.Rows, Mode=OneWay}"
+                    VerticalAlignment="Center" />
+
+                <TextBlock
+                    x:Name="ColumnsLabel"
+                    Grid.Row="1"
+                    Text="Columns"
+                    VerticalAlignment="Center" />
+                <Slider
+                    x:Name="ColumnsSlider"
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    AutomationProperties.LabeledBy="{x:Bind ColumnsLabel}"
+                    Maximum="{x:Bind ViewModel.MaximumGridSize, Mode=OneWay}"
+                    Minimum="{x:Bind ViewModel.MinimumGridSize, Mode=OneWay}"
+                    SnapsTo="StepValues"
+                    StepFrequency="1"
+                    Value="{x:Bind ViewModel.Columns, Mode=TwoWay}" />
+                <TextBlock
+                    x:Name="ColumnsValue"
+                    Grid.Row="1"
+                    Grid.Column="2"
+                    HorizontalAlignment="Right"
+                    Text="{x:Bind ViewModel.Columns, Mode=OneWay}"
+                    VerticalAlignment="Center" />
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="GenerateButton"
+                    AutomationProperties.Name="Generate word search puzzle"
+                    Command="{x:Bind ViewModel.GenerateCommand}"
+                    Content="Generate puzzle"
+                    Style="{StaticResource AccentButtonStyle}" />
+                <Button
+                    x:Name="SavePngButton"
+                    AutomationProperties.Name="Save puzzle and word list as PNG image"
+                    Command="{x:Bind ViewModel.SavePngCommand}"
+                    Content="Save PNG…" />
+            </StackPanel>
+
+            <TextBlock
+                x:Name="ErrorText"
+                AutomationProperties.LiveSetting="Assertive"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                TextWrapping="Wrap" />
+
+            <TextBlock
+                x:Name="PuzzleText"
+                AutomationProperties.LiveSetting="Polite"
+                FontFamily="Cascadia Mono, Consolas"
+                FontSize="30"
+                IsTextSelectionEnabled="True"
+                Text="{x:Bind ViewModel.PuzzleText, Mode=OneWay}" />
+
+            <StackPanel
+                x:Name="WordListSection"
+                Spacing="4"
+                Visibility="{x:Bind ViewModel.WordListVisibility, Mode=OneWay}">
+                <TextBlock
+                    x:Name="WordListHeader"
+                    Style="{StaticResource SubtitleTextBlockStyle}"
+                    Text="Words in this puzzle" />
+                <TextBlock
+                    x:Name="WordListText"
+                    AutomationProperties.LabeledBy="{x:Bind WordListHeader}"
+                    AutomationProperties.LiveSetting="Polite"
+                    IsTextSelectionEnabled="True"
+                    Text="{x:Bind ViewModel.WordListText, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -16,4 +16,10 @@
     <Platform Solution="*|x86" Project="x86" />
     <Deploy />
   </Project>
+  <Project Path="GuiTestApp/GuiTestApp.csproj" Id="b3f2a8d1-4e7c-4a9d-8f2b-5d6a1c9e3f7a">
+    <Platform Solution="*|ARM64" Project="ARM64" />
+    <Platform Solution="*|x64" Project="x64" />
+    <Platform Solution="*|x86" Project="x86" />
+    <Deploy />
+  </Project>
 </Solution>

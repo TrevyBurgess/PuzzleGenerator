@@ -19,11 +19,17 @@ namespace PuzzleGenerator
     {
         private const double PaneResizeKeyboardStep = 16;
 
-        public MainPageViewModel ViewModel { get; } = new();
+        public MainPageViewModel ViewModel { get; }
 
         public MainPage()
         {
+            ViewModel = new MainPageViewModel(
+                Windows.Storage.ApplicationData.Current.LocalSettings.Values);
             InitializeComponent();
+        }
+
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
             ContentFrame.Navigate(typeof(HomePage));
         }
 
@@ -32,16 +38,31 @@ namespace PuzzleGenerator
             ContentFrame.Navigate(typeof(HomePage));
         }
 
+        private void NavWordSearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            ContentFrame.Navigate(typeof(WordSearchPage));
+        }
+
+        private void NavSodukoButton_Click(object sender, RoutedEventArgs e)
+        {
+            ContentFrame.Navigate(typeof(SodukoPage));
+        }
+
         private void NavSettingsButton_Click(object sender, RoutedEventArgs e)
         {
             ContentFrame.Navigate(typeof(SettingsPage));
         }
 
+        private void ContentFrame_NavigationFailed(object sender, NavigationFailedEventArgs e)
+        {
+            System.Diagnostics.Debug.WriteLine(e.Exception);
+        }
+
         private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
         {
-            if (e.Content is ITitledPage page)
+            if (e.Content is ITitledPage page && App.Window is MainWindow window)
             {
-                ((MainWindow)App.Window).SetPageTitle(page.Title);
+                window.SetPageTitle(page.Title);
             }
         }
 

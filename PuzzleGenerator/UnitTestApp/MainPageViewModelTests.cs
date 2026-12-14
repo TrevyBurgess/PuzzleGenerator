@@ -71,5 +71,56 @@ namespace UnitTestApp
 
             Assert.AreEqual(initial, viewModel.OpenPaneLength);
         }
+
+        [TestMethod]
+        public void Constructor_SavedPaneState_RestoresOpenAndWidth()
+        {
+            var settings = new Dictionary<string, object>
+            {
+                ["SplitViewIsPaneOpen"] = true,
+                ["SplitViewOpenPaneLength"] = 300.0,
+            };
+
+            var viewModel = new MainPageViewModel(settings);
+
+            Assert.IsTrue(viewModel.IsPaneOpen);
+            Assert.AreEqual(300.0, viewModel.OpenPaneLength);
+        }
+
+        [TestMethod]
+        public void Constructor_OutOfRangeWidth_ClampsToPaneBounds()
+        {
+            var settings = new Dictionary<string, object>
+            {
+                ["SplitViewIsPaneOpen"] = true,
+                ["SplitViewOpenPaneLength"] = 9999.0,
+            };
+
+            var viewModel = new MainPageViewModel(settings);
+
+            Assert.AreEqual(MainPageViewModel.MaxPaneWidth, viewModel.OpenPaneLength);
+        }
+
+        [TestMethod]
+        public void IsPaneOpen_Change_WritesToSettings()
+        {
+            var settings = new Dictionary<string, object>();
+            var viewModel = new MainPageViewModel(settings);
+
+            viewModel.IsPaneOpen = true;
+
+            Assert.AreEqual(true, settings["SplitViewIsPaneOpen"]);
+        }
+
+        [TestMethod]
+        public void ResizePane_Change_WritesWidthToSettings()
+        {
+            var settings = new Dictionary<string, object>();
+            var viewModel = new MainPageViewModel(settings);
+
+            viewModel.ResizePane(50);
+
+            Assert.AreEqual(250.0, settings["SplitViewOpenPaneLength"]);
+        }
     }
 }

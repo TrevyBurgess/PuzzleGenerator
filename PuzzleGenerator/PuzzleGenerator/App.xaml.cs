@@ -42,6 +42,8 @@ namespace PuzzleGenerator
         public App()
         {
             InitializeComponent();
+            UnhandledException += (sender, e) =>
+                System.Diagnostics.Debug.WriteLine(e.Exception);
         }
 
         /// <summary>
@@ -51,6 +53,8 @@ namespace PuzzleGenerator
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
             Window = new MainWindow();
+            Services.WindowPlacementService.TryRestore(
+                Window, Windows.Storage.ApplicationData.Current.LocalSettings.Values);
             DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
             Window.Activate();
         }

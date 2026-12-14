@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using PuzzleGenerator.Services;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -20,6 +21,10 @@ namespace PuzzleGenerator
             SetTitleBar(AppTitleBar);
 
             AppWindow.SetIcon("Assets/AppIcon.ico");
+
+            AppWindow.Changed += (_, _) =>
+                WindowPlacementService.Save(
+                    this, Windows.Storage.ApplicationData.Current.LocalSettings.Values);
 
             // Navigate the root frame to the main page on startup.
             RootFrame.Navigate(typeof(MainPage));
