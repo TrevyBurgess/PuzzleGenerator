@@ -8,13 +8,15 @@ namespace PuzzleGenerator.Views
     /// </summary>
     public sealed partial class SodukoPage : Page, ITitledPage
     {
-        public SodukoPageViewModel ViewModel { get; } = new();
-
-        public string Title => ViewModel.Title;
+        public SodukoPageViewModel ViewModel { get; }
 
         public SodukoPage()
         {
+            ViewModel = new SodukoPageViewModel(
+                settings: Windows.Storage.ApplicationData.Current.LocalSettings.Values);
             InitializeComponent();
         }
+
+        public string Title => ViewModel.Title;
     }
 }

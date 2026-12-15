@@ -35,8 +35,8 @@ Here are some the vibe code commands I used.
 - Place a standard soduko box around the generated numbers. Remove the dots
 - Add sub boxes like a real sudoku puzzle
 - Add a save button to save the generated puzzle as a PNG image. Use minimum width of 1280 pixels
-
-
+- Update the sudoku game to let a user select game difficulty - Easy, Medium, Hard
+- Remember sudoku difficulty setting
 
 
 

@@ -14,10 +14,20 @@ namespace PuzzleGenerator.Services
 
         /// <summary>
         /// Generates a Sudoku puzzle whose empty cells (0) admit exactly one
-        /// completion — <see cref="SudokuResult.Solution"/>.
+        /// completion — <see cref="SudokuResult.Solution"/>. Digits are removed
+        /// while the puzzle stays uniquely solvable until it reaches the
+        /// difficulty's target givens.
         /// </summary>
-        public SudokuResult Generate(Random? random = null)
+        public SudokuResult Generate(SudokuDifficulty difficulty, Random? random = null)
         {
+            int targetGivens = difficulty switch
+            {
+                SudokuDifficulty.Easy => 40,
+                SudokuDifficulty.Medium => 32,
+                SudokuDifficulty.Hard => 26,
+                _ => throw new ArgumentOutOfRangeException(nameof(difficulty)),
+            };
+
             random ??= Random.Shared;
             var solution = new int[Size, Size];
             FillGrid(solution, random);
@@ -30,13 +40,22 @@ namespace PuzzleGenerator.Services
                 (cells[i], cells[j]) = (cells[j], cells[i]);
             }
 
+            int givens = Size * Size;
             foreach (int cell in cells)
             {
+                if (givens <= targetGivens)
+                {
+                    break;
+                }
                 int row = cell / Size;
                 int column = cell % Size;
                 int value = puzzle[row, column];
                 puzzle[row, column] = 0;
-                if (CountSolutions(puzzle, limit: 2) != 1)
+                if (CountSolutions(puzzle, limit: 2) == 1)
+                {
+                    givens--;
+                }
+                else
                 {
                     puzzle[row, column] = value;
                 }

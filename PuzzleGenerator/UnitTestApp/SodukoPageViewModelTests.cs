@@ -30,6 +30,61 @@ namespace UnitTestApp
         }
 
         [TestMethod]
+        public void Difficulties_AreEasyMediumHard()
+        {
+            var viewModel = new SodukoPageViewModel();
+
+            CollectionAssert.AreEqual(
+                new List<string> { "Easy", "Medium", "Hard" }, viewModel.Difficulties.ToList());
+            Assert.AreEqual(1, viewModel.DifficultyIndex);
+        }
+
+        [TestMethod]
+        public void Constructor_SavedDifficulty_RestoresIndex()
+        {
+            var settings = new Dictionary<string, object> { ["SodukoDifficulty"] = 2 };
+
+            var viewModel = new SodukoPageViewModel(settings: settings);
+
+            Assert.AreEqual(2, viewModel.DifficultyIndex);
+        }
+
+        [TestMethod]
+        public void Constructor_OutOfRangeDifficulty_ClampsToList()
+        {
+            var settings = new Dictionary<string, object> { ["SodukoDifficulty"] = 99 };
+
+            var viewModel = new SodukoPageViewModel(settings: settings);
+
+            Assert.AreEqual(viewModel.Difficulties.Count - 1, viewModel.DifficultyIndex);
+        }
+
+        [TestMethod]
+        public void DifficultyIndex_Change_WritesToSettings()
+        {
+            var settings = new Dictionary<string, object>();
+            var viewModel = new SodukoPageViewModel(settings: settings);
+
+            viewModel.DifficultyIndex = 0;
+
+            Assert.AreEqual(0, settings["SodukoDifficulty"]);
+        }
+
+        [TestMethod]
+        public void GenerateCommand_EachDifficulty_Generates()
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                var viewModel = new SodukoPageViewModel { DifficultyIndex = i };
+
+                viewModel.GenerateCommand.Execute(null);
+
+                Assert.IsTrue(string.IsNullOrEmpty(viewModel.ErrorMessage));
+                Assert.IsTrue(viewModel.PuzzleText.Contains('║'));
+            }
+        }
+
+        [TestMethod]
         public void SavePngCommand_BeforeGenerate_IsDisabled()
         {
             var viewModel = new SodukoPageViewModel(new StubFilePicker());
