@@ -102,6 +102,36 @@ namespace UnitTestApp
         }
 
         [TestMethod]
+        public void Generate_Easy_HasMoreGivensThanHard()
+        {
+            int easy = Givens(new SudokuGenerator().Generate(SudokuDifficulty.Easy, new Random(11)).Puzzle);
+            int medium = Givens(new SudokuGenerator().Generate(SudokuDifficulty.Medium, new Random(11)).Puzzle);
+            int hard = Givens(new SudokuGenerator().Generate(SudokuDifficulty.Hard, new Random(11)).Puzzle);
+
+            Assert.IsGreaterThan(medium, easy, "Easy should have more givens than Medium.");
+            Assert.IsGreaterThan(hard, medium, "Medium should have more givens than Hard.");
+        }
+
+        [TestMethod]
+        public void Generate_EachDifficulty_HasUniqueSolution()
+        {
+            foreach (var difficulty in new[] { SudokuDifficulty.Easy, SudokuDifficulty.Medium, SudokuDifficulty.Hard })
+            {
+                var puzzle = new SudokuGenerator().Generate(difficulty, new Random(12));
+
+                Assert.AreEqual(1, SudokuGenerator.CountSolutions(puzzle.Puzzle, limit: 2),
+                    $"{difficulty} puzzle is not uniquely solvable.");
+            }
+        }
+
+        [TestMethod]
+        public void Generate_InvalidDifficulty_Throws()
+        {
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(
+                () => new SudokuGenerator().Generate((SudokuDifficulty)99, new Random(1)));
+        }
+
+        [TestMethod]
         public void CountSolutions_EmptyGrid_FindsAtLeastTwo()
         {
             Assert.AreEqual(2, SudokuGenerator.CountSolutions(new int[9, 9], limit: 2));
@@ -148,9 +178,11 @@ namespace UnitTestApp
             Assert.IsTrue(lines.Where(l => l.StartsWith('║')).All(l => l.Length == 37));
         }
 
+        private static int Givens(int[,] puzzle) => puzzle.Cast<int>().Count(c => c != 0);
+
         private static SudokuResult GeneratePuzzle(int seed)
         {
-            return new SudokuGenerator().Generate(new Random(seed));
+            return new SudokuGenerator().Generate(SudokuDifficulty.Hard, new Random(seed));
         }
     }
 }

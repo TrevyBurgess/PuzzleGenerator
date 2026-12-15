@@ -45,7 +45,7 @@ namespace UnitTestApp
         [TestMethod]
         public void RenderPng_Sudoku_ProducesPngAtLeastMinimumWidth()
         {
-            var puzzle = new SudokuGenerator().Generate(new Random(9));
+            var puzzle = new SudokuGenerator().Generate(SudokuDifficulty.Hard, new Random(9));
 
             var png = new PuzzleImageRenderer().RenderPng(puzzle);
 
