@@ -23,6 +23,19 @@ namespace PuzzleGenerator.Services
             return file is null ? null : await FileIO.ReadTextAsync(file);
         }
 
+        public async Task<(string Name, string Text)?> PickRtfFileAsync()
+        {
+            var picker = new FileOpenPicker
+            {
+                ViewMode = PickerViewMode.List,
+                SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+            };
+            picker.FileTypeFilter.Add(".rtf");
+            InitializeWithWindow.Initialize(picker, App.WindowHandle);
+            var file = await picker.PickSingleFileAsync();
+            return file is null ? null : (file.Name, await FileIO.ReadTextAsync(file));
+        }
+
         public async Task<bool> SaveTextFileAsync(string text)
         {
             var picker = new FileSavePicker

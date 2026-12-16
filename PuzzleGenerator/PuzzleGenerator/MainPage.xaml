@@ -71,6 +71,18 @@
                         </StackPanel>
                     </Button>
                     <Button
+                        x:Name="NavRtfToPngButton"
+                        AutomationProperties.Name="RTF to PNG"
+                        Click="NavRtfToPngButton_Click"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Padding="14,0">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <FontIcon FontSize="16" Margin="0,0,10,0" Glyph="&#xE8A5;" />
+                            <TextBlock Text="RTF to PNG" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button
                         x:Name="NavSettingsButton"
                         AutomationProperties.Name="Settings"
                         Click="NavSettingsButton_Click"

@@ -38,10 +38,10 @@ Here are some the vibe code commands I used.
 - Update the sudoku game to let a user select game difficulty - Easy, Medium, Hard
 - Remember sudoku difficulty setting
 
+# *.rtf to *.png
 
-
-
-
+- Add a page called 'RTF to PNG. Add a button to load a RTF file to the page.
+- Add a save button to page called 'generate PNG'. When pressed, generate and save a png of the RTF document.
 
 
 

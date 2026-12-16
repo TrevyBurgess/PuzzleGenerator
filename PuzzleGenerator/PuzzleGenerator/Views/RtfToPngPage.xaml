@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PuzzleGenerator.Views.RtfToPngPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:PuzzleGenerator.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="16" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="12">
+            <TextBlock
+                x:Name="TitleText"
+                Style="{StaticResource TitleTextBlockStyle}"
+                Text="{x:Bind ViewModel.Title, Mode=OneWay}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="LoadRtfButton"
+                    AutomationProperties.Name="Load RTF file"
+                    Command="{x:Bind ViewModel.LoadRtfCommand}"
+                    Content="Load RTF file…" />
+                <Button
+                    x:Name="GeneratePngButton"
+                    AutomationProperties.Name="Generate PNG"
+                    Command="{x:Bind ViewModel.GeneratePngCommand}"
+                    Content="Generate PNG"
+                    Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
+
+            <TextBlock
+                x:Name="FileNameText"
+                AutomationProperties.LiveSetting="Polite"
+                Style="{StaticResource BodyStrongTextBlockStyle}"
+                Text="{x:Bind ViewModel.FileName, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.FileNameVisibility, Mode=OneWay}" />
+
+            <TextBlock
+                x:Name="ErrorText"
+                AutomationProperties.LiveSetting="Assertive"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <RichEditBox
+            x:Name="RtfView"
+            Grid.Row="1"
+            AutomationProperties.Name="RTF content preview"
+            Header="Document preview" />
+    </Grid>
+</Page>

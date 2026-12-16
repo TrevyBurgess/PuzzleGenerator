@@ -8,6 +8,9 @@ namespace PuzzleGenerator.Services
         /// <summary>Returns the chosen file's text, or null when cancelled.</summary>
         Task<string?> PickTextFileAsync();
 
+        /// <summary>Returns the chosen RTF file's name and text, or null when cancelled.</summary>
+        Task<(string Name, string Text)?> PickRtfFileAsync();
+
         /// <summary>Saves <paramref name="text"/> to the chosen file; returns false when cancelled.</summary>
         Task<bool> SaveTextFileAsync(string text);
 

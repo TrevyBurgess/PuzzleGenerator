@@ -132,6 +132,11 @@ namespace UnitTestApp
             public Task<string?> PickTextFileAsync() =>
                 _exception is not null ? Task.FromException<string?>(_exception) : Task.FromResult<string?>(null);
 
+            public Task<(string Name, string Text)?> PickRtfFileAsync() =>
+                _exception is not null
+                    ? Task.FromException<(string Name, string Text)?>(_exception)
+                    : Task.FromResult<(string Name, string Text)?>(null);
+
             public Task<bool> SaveTextFileAsync(string text) =>
                 _exception is not null ? Task.FromException<bool>(_exception) : Task.FromResult(true);
 
