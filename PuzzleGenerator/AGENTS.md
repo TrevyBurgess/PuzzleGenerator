@@ -34,7 +34,7 @@ WinUI 3 desktop app. .NET 10, Windows App SDK 1.8, single-project MSIX packaging
 - Theme resources are WinUI 3 names, not UWP — e.g. `SystemFillColorCriticalBrush` for error text (`TextErrorThemeBrush` is UWP-only and throws XamlParseException at page load). `Frame.Navigate` reports page-ctor failures via `NavigationFailed` (logged in `MainPage`), not `UnhandledException`
 - Add unit tests in `UnitTestApp/` when business logic is introduced
 - Window position/size persist via `Services/WindowPlacementService` (LocalSettings keys `WindowPosition*/WindowWidth/Height`); saved on `AppWindow.Changed`, restored in `OnLaunched` before `Activate`, skipped when off all displays
-- Word Search Rows/Columns persist via `Services/WordSearchSettingsService` (LocalSettings `WordSearchRows/Columns`); the page passes `LocalSettings.Values` into the VM — same pattern for future persisted settings
+- Word Search Rows/Columns and the Include-words-in-PNG flag persist via `Services/WordSearchSettingsService` (LocalSettings `WordSearchRows/Columns/WordSearchIncludeWords`); the page passes `LocalSettings.Values` into the VM — same pattern for future persisted settings
 - SplitView pane state persists via `Services/SplitViewSettingsService` (LocalSettings `SplitViewIsPaneOpen/SplitViewOpenPaneLength`); `MainPage` passes `LocalSettings.Values` into `MainPageViewModel`, which writes back from `OnIsPaneOpenChanged`/`OnOpenPaneLengthChanged`
 - Soduko difficulty persists via `Services/SodukoSettingsService` (LocalSettings `SodukoDifficulty` int index); `SodukoPage` passes `LocalSettings.Values` into `SodukoPageViewModel`, which writes back from `OnDifficultyIndexChanged`
 - Scoped rules for XAML/UI work live in `.devin/rules/`

@@ -106,9 +106,15 @@
                     Style="{StaticResource AccentButtonStyle}" />
                 <Button
                     x:Name="SavePngButton"
-                    AutomationProperties.Name="Save puzzle and word list as PNG image"
+                    AutomationProperties.Name="Save puzzle as PNG image"
                     Command="{x:Bind ViewModel.SavePngCommand}"
                     Content="Save PNG…" />
+                <CheckBox
+                    x:Name="IncludeWordsCheckBox"
+                    AutomationProperties.Name="Include word list in saved PNG image"
+                    Content="Include words"
+                    IsChecked="{x:Bind ViewModel.IncludeWords, Mode=TwoWay}"
+                    VerticalAlignment="Center" />
             </StackPanel>
 
             <TextBlock

@@ -230,6 +230,58 @@ namespace UnitTestApp
             Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.ErrorMessage));
         }
 
+        [TestMethod]
+        public void IncludeWords_DefaultsToUnchecked()
+        {
+            Assert.IsFalse(new WordSearchPageViewModel().IncludeWords);
+        }
+
+        [TestMethod]
+        public void Constructor_SavedIncludeWords_RestoresFlag()
+        {
+            var settings = new Dictionary<string, object>
+            {
+                ["WordSearchIncludeWords"] = true,
+            };
+
+            var viewModel = new WordSearchPageViewModel(settings: settings);
+
+            Assert.IsTrue(viewModel.IncludeWords);
+        }
+
+        [TestMethod]
+        public void IncludeWords_Change_WritesToSettings()
+        {
+            var settings = new Dictionary<string, object>();
+            _ = new WordSearchPageViewModel(settings: settings)
+            {
+                IncludeWords = true
+            };
+
+            Assert.AreEqual(true, settings["WordSearchIncludeWords"]);
+        }
+
+        [TestMethod]
+        public async Task SavePngCommand_IncludeWordsUnchecked_SavesGridOnly()
+        {
+            var picker = new StubFilePicker((string?)null);
+            var viewModel = new WordSearchPageViewModel(picker);
+            viewModel.GenerateCommand.Execute(null);
+
+            await viewModel.SavePngCommand.ExecuteAsync(null);
+            int gridOnlyHeight = PngHeight(picker.SavedPng!);
+
+            viewModel.IncludeWords = true;
+            await viewModel.SavePngCommand.ExecuteAsync(null);
+            int withWordsHeight = PngHeight(picker.SavedPng!);
+
+            Assert.IsTrue(gridOnlyHeight < withWordsHeight,
+                $"grid-only {gridOnlyHeight} should be shorter than with-words {withWordsHeight}");
+        }
+
+        private static int PngHeight(byte[] png) =>
+            (png[20] << 24) | (png[21] << 16) | (png[22] << 8) | png[23];
+
         private sealed class StubFilePicker : IFilePicker
         {
             private readonly string? _text;

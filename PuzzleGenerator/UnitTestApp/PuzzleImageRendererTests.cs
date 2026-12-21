@@ -12,10 +12,13 @@ namespace UnitTestApp
         private static int PngWidth(byte[] png) =>
             (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19];
 
+        private static int PngHeight(byte[] png) =>
+            (png[20] << 24) | (png[21] << 16) | (png[22] << 8) | png[23];
+
         [TestMethod]
         public void RenderPng_ProducesPngAtLeastMinimumWidth()
         {
-            var png = new PuzzleImageRenderer().RenderPng(SmallPuzzle());
+            var png = PuzzleImageRenderer.RenderPng(SmallPuzzle());
 
             // PNG magic \x89PNG and the IHDR width (big-endian at offset 16).
             Assert.AreEqual(0x89, png[0]);
@@ -30,16 +33,26 @@ namespace UnitTestApp
         {
             var puzzle = new WordSearchResult(new char[30, 30], Enumerable.Range(1, 30).Select(i => $"W{i}").ToArray());
 
-            var png = new PuzzleImageRenderer().RenderPng(puzzle);
+            var png = PuzzleImageRenderer.RenderPng(puzzle);
 
             Assert.IsTrue(PngWidth(png) >= 1280, $"width was {PngWidth(png)}");
+        }
+
+        [TestMethod]
+        public void RenderPng_WithoutWordList_OmitsWordSection()
+        {
+            var withWords = PuzzleImageRenderer.RenderPng(SmallPuzzle(), includeWords: true);
+            var withoutWords = PuzzleImageRenderer.RenderPng(SmallPuzzle(), includeWords: false);
+
+            Assert.IsTrue(PngHeight(withoutWords) < PngHeight(withWords),
+                $"grid-only {PngHeight(withoutWords)} should be shorter than with-words {PngHeight(withWords)}");
         }
 
         [TestMethod]
         public void RenderPng_NullPuzzle_Throws()
         {
             Assert.ThrowsExactly<ArgumentNullException>(
-                () => new PuzzleImageRenderer().RenderPng((WordSearchResult)null!));
+                () => PuzzleImageRenderer.RenderPng((WordSearchResult)null!));
         }
 
         [TestMethod]
@@ -47,7 +60,7 @@ namespace UnitTestApp
         {
             var puzzle = new SudokuGenerator().Generate(SudokuDifficulty.Hard, new Random(9));
 
-            var png = new PuzzleImageRenderer().RenderPng(puzzle);
+            var png = PuzzleImageRenderer.RenderPng(puzzle);
 
             Assert.AreEqual(0x89, png[0]);
             Assert.AreEqual((byte)'P', png[1]);
@@ -58,7 +71,7 @@ namespace UnitTestApp
         public void RenderPng_SudokuNull_Throws()
         {
             Assert.ThrowsExactly<ArgumentNullException>(
-                () => new PuzzleImageRenderer().RenderPng((SudokuResult)null!));
+                () => PuzzleImageRenderer.RenderPng((SudokuResult)null!));
         }
     }
 }

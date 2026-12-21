@@ -31,7 +31,9 @@ namespace PuzzleGenerator.ViewModels
 
         public IReadOnlyList<string> Difficulties => _model.Difficulties;
 
-        /// <summary>Index into <see cref="Difficulties"/>, matching <see cref="SudokuDifficulty"/> order.</summary>
+        /// <summary>
+        /// Index into <see cref="Difficulties"/>, matching <see cref="SudokuDifficulty"/> order.
+        /// </summary>
         [ObservableProperty]
         public partial int DifficultyIndex { get; set; }
 

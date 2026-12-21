@@ -78,9 +78,11 @@ namespace PuzzleGenerator.Services
 
         /// <summary>
         /// Renders <paramref name="puzzle"/> to PNG bytes at least
-        /// <paramref name="minimumWidth"/> pixels wide.
+        /// <paramref name="minimumWidth"/> pixels wide. When
+        /// <paramref name="includeWords"/> is true the "Words in this puzzle"
+        /// list is drawn below the grid.
         /// </summary>
-        public static byte[] RenderPng(WordSearchResult puzzle, int minimumWidth = 1280)
+        public static byte[] RenderPng(WordSearchResult puzzle, int minimumWidth = 1280, bool includeWords = true)
         {
             ArgumentNullException.ThrowIfNull(puzzle);
             int rows = puzzle.Grid.GetLength(0);
@@ -98,12 +100,17 @@ namespace PuzzleGenerator.Services
             const string headerText = "Words in this puzzle";
             var wordList = string.Join(", ", puzzle.Words);
             int textWidth = width - 2 * Margin;
-            using var measureBitmap = new Bitmap(1, 1);
-            using var measureGraphics = Graphics.FromImage(measureBitmap);
-            var headerSize = measureGraphics.MeasureString(headerText, headerFont, textWidth);
-            var listSize = measureGraphics.MeasureString(wordList, wordFont, textWidth);
-            int height = Margin + gridHeight + SectionGap
-                + (int)Math.Ceiling(headerSize.Height + listSize.Height) + Margin;
+            var headerSize = SizeF.Empty;
+            var listSize = SizeF.Empty;
+            if (includeWords)
+            {
+                using var measureBitmap = new Bitmap(1, 1);
+                using var measureGraphics = Graphics.FromImage(measureBitmap);
+                headerSize = measureGraphics.MeasureString(headerText, headerFont, textWidth);
+                listSize = measureGraphics.MeasureString(wordList, wordFont, textWidth);
+            }
+            int height = Margin + gridHeight + Margin
+                + (includeWords ? SectionGap + (int)Math.Ceiling(headerSize.Height + listSize.Height) : 0);
 
             using var bitmap = new Bitmap(width, height);
             using var graphics = Graphics.FromImage(bitmap);
@@ -124,10 +131,13 @@ namespace PuzzleGenerator.Services
                 }
             }
 
-            float y = Margin + gridHeight + SectionGap;
-            graphics.DrawString(headerText, headerFont, letterBrush, Margin, y);
-            graphics.DrawString(wordList, wordFont, wordBrush,
-                new RectangleF(Margin, y + headerSize.Height, textWidth, listSize.Height));
+            if (includeWords)
+            {
+                float y = Margin + gridHeight + SectionGap;
+                graphics.DrawString(headerText, headerFont, letterBrush, Margin, y);
+                graphics.DrawString(wordList, wordFont, wordBrush,
+                    new RectangleF(Margin, y + headerSize.Height, textWidth, listSize.Height));
+            }
 
             using var output = new MemoryStream();
             bitmap.Save(output, ImageFormat.Png);

@@ -9,6 +9,7 @@ namespace PuzzleGenerator.Services
     {
         private const string RowsKey = "WordSearchRows";
         private const string ColumnsKey = "WordSearchColumns";
+        private const string IncludeWordsKey = "WordSearchIncludeWords";
 
         public static void Write(IDictionary<string, object> settings, int rows, int columns)
         {
@@ -26,6 +27,22 @@ namespace PuzzleGenerator.Services
             }
             (rows, columns) = (ri, ci);
             return true;
+        }
+
+        public static void WriteIncludeWords(IDictionary<string, object> settings, bool includeWords)
+        {
+            settings[IncludeWordsKey] = includeWords;
+        }
+
+        public static bool TryReadIncludeWords(IDictionary<string, object> settings, out bool includeWords)
+        {
+            includeWords = false;
+            if (settings.TryGetValue(IncludeWordsKey, out var value) && value is bool b)
+            {
+                includeWords = b;
+                return true;
+            }
+            return false;
         }
     }
 }

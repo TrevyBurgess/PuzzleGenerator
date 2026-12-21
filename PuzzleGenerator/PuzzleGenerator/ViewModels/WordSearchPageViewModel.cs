@@ -33,6 +33,11 @@ namespace PuzzleGenerator.ViewModels
                 Rows = _model.DefaultRows;
                 Columns = _model.DefaultColumns;
             }
+            if (settings is not null
+                && WordSearchSettingsService.TryReadIncludeWords(settings, out bool includeWords))
+            {
+                IncludeWords = includeWords;
+            }
         }
 
         public string Title => _model.Title;
@@ -69,6 +74,17 @@ namespace PuzzleGenerator.ViewModels
         [ObservableProperty]
         public partial string ErrorMessage { get; set; } = string.Empty;
 
+        [ObservableProperty]
+        public partial bool IncludeWords { get; set; }
+
+        partial void OnIncludeWordsChanged(bool value)
+        {
+            if (_settings is not null)
+            {
+                WordSearchSettingsService.WriteIncludeWords(_settings, value);
+            }
+        }
+
         partial void OnRowsChanged(double value) => SaveDimensions();
 
         partial void OnColumnsChanged(double value) => SaveDimensions();
@@ -104,7 +120,7 @@ namespace PuzzleGenerator.ViewModels
         {
             try
             {
-                await _filePicker.SavePngFileAsync(PuzzleImageRenderer.RenderPng(_puzzle!));
+                await _filePicker.SavePngFileAsync(PuzzleImageRenderer.RenderPng(_puzzle!, includeWords: IncludeWords));
             }
             catch (Exception ex)
             {
