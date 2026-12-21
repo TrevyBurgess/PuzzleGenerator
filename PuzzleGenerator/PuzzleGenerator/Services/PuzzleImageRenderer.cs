@@ -21,7 +21,7 @@ namespace PuzzleGenerator.Services
         /// <paramref name="minimumWidth"/> pixels wide. Cells are outlined with
         /// thin lines and the 3x3 boxes and outer frame with thick ones.
         /// </summary>
-        public byte[] RenderPng(SudokuResult puzzle, int minimumWidth = 1280)
+        public static byte[] RenderPng(SudokuResult puzzle, int minimumWidth = 1280)
         {
             ArgumentNullException.ThrowIfNull(puzzle);
             int rows = puzzle.Puzzle.GetLength(0);
@@ -80,7 +80,7 @@ namespace PuzzleGenerator.Services
         /// Renders <paramref name="puzzle"/> to PNG bytes at least
         /// <paramref name="minimumWidth"/> pixels wide.
         /// </summary>
-        public byte[] RenderPng(WordSearchResult puzzle, int minimumWidth = 1280)
+        public static byte[] RenderPng(WordSearchResult puzzle, int minimumWidth = 1280)
         {
             ArgumentNullException.ThrowIfNull(puzzle);
             int rows = puzzle.Grid.GetLength(0);

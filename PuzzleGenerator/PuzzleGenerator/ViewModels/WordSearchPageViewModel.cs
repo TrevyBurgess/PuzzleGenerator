@@ -13,7 +13,6 @@ namespace PuzzleGenerator.ViewModels
     {
         private readonly WordSearchPageModel _model = new();
         private readonly WordSearchGenerator _generator = new();
-        private readonly PuzzleImageRenderer _imageRenderer = new();
         private readonly IFilePicker _filePicker;
         private readonly IDictionary<string, object>? _settings;
         private WordSearchResult? _puzzle;
@@ -105,7 +104,7 @@ namespace PuzzleGenerator.ViewModels
         {
             try
             {
-                await _filePicker.SavePngFileAsync(_imageRenderer.RenderPng(_puzzle!));
+                await _filePicker.SavePngFileAsync(PuzzleImageRenderer.RenderPng(_puzzle!));
             }
             catch (Exception ex)
             {

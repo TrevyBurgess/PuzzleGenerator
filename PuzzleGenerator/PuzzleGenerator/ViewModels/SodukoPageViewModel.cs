@@ -13,7 +13,6 @@ namespace PuzzleGenerator.ViewModels
     {
         private readonly SodukoPageModel _model = new();
         private readonly SudokuGenerator _generator = new();
-        private readonly PuzzleImageRenderer _imageRenderer = new();
         private readonly IFilePicker _filePicker;
         private SudokuResult? _puzzle;
         private readonly IDictionary<string, object>? _settings;
@@ -77,7 +76,7 @@ namespace PuzzleGenerator.ViewModels
         {
             try
             {
-                await _filePicker.SavePngFileAsync(_imageRenderer.RenderPng(_puzzle!));
+                await _filePicker.SavePngFileAsync(PuzzleImageRenderer.RenderPng(_puzzle!));
             }
             catch (Exception ex)
             {

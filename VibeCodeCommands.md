@@ -29,6 +29,11 @@ Here are some the vibe code commands I used.
 - When generating the word search puzzle, randomly choose words from the words list. Continue until no words can fit, and then generate what you have. Only use each word once.
 - Don't show error messages if you can't fit all words
 
+- Add checkbox to Word Search page called 'Include words'. When checked, include 'Words in this puzzle' words when saving the png.
+
+
+
+
 # Games - Soduko
 
 - Add a page called 'Soduko'. When generate button is pressed, generate a Soduko puzzle. Make sure it has a unique solution
