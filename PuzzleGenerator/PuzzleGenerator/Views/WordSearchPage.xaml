@@ -140,13 +140,33 @@
                     x:Name="WordListHeader"
                     Style="{StaticResource SubtitleTextBlockStyle}"
                     Text="Words in this puzzle" />
-                <TextBlock
-                    x:Name="WordListText"
+                <ItemsControl
+                    x:Name="WordListItems"
                     AutomationProperties.LabeledBy="{x:Bind WordListHeader}"
                     AutomationProperties.LiveSetting="Polite"
-                    IsTextSelectionEnabled="True"
-                    Text="{x:Bind ViewModel.WordListText, Mode=OneWay}"
-                    TextWrapping="Wrap" />
+                    ItemsSource="{x:Bind ViewModel.WordListColumns, Mode=OneWay}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="24" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ItemsControl ItemsSource="{Binding}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="○" />
+                                            <TextBlock
+                                                IsTextSelectionEnabled="True"
+                                                Text="{Binding}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

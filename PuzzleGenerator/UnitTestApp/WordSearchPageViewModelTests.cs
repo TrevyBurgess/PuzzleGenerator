@@ -63,7 +63,7 @@ namespace UnitTestApp
             viewModel.GenerateCommand.Execute(null);
 
             Assert.IsTrue(viewModel.HasPuzzle);
-            Assert.AreEqual("CAT", viewModel.WordListText);
+            Assert.IsTrue(viewModel.WordListColumns.SelectMany(c => c).SequenceEqual(new[] { "CAT" }));
             Assert.IsTrue(string.IsNullOrEmpty(viewModel.ErrorMessage));
         }
 
@@ -110,7 +110,27 @@ namespace UnitTestApp
 
             viewModel.GenerateCommand.Execute(null);
 
-            Assert.AreEqual("APPLE, MANGO, ZEBRA", viewModel.WordListText);
+            Assert.IsTrue(viewModel.WordListColumns
+                .SelectMany(c => c)
+                .SequenceEqual(new[] { "APPLE", "MANGO", "ZEBRA" }));
+        }
+
+        [TestMethod]
+        public void GenerateCommand_MoreThanTenWords_SplitsIntoColumnsOfTen()
+        {
+            var viewModel = new WordSearchPageViewModel
+            {
+                WordsText = "A\nB\nC\nD\nE\nF\nG\nH\nI\nJ\nK\nL",
+                Rows = 30,
+                Columns = 30
+            };
+
+            viewModel.GenerateCommand.Execute(null);
+
+            Assert.AreEqual(2, viewModel.WordListColumns.Count);
+            Assert.IsTrue(viewModel.WordListColumns[0].SequenceEqual(
+                new[] { "A", "B", "C", "D", "E", "F", "G", "H", "I", "J" }));
+            Assert.IsTrue(viewModel.WordListColumns[1].SequenceEqual(new[] { "K", "L" }));
         }
 
         [TestMethod]

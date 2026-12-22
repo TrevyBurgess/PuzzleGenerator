@@ -79,10 +79,11 @@ namespace PuzzleGenerator.Services
         /// <summary>
         /// Renders <paramref name="puzzle"/> to PNG bytes at least
         /// <paramref name="minimumWidth"/> pixels wide. When
-        /// <paramref name="includeWords"/> is true the "Words in this puzzle"
-        /// list is drawn below the grid.
+        /// <paramref name="includeWords"/> is true the "Words to find"
+        /// list is drawn below the grid as bulleted columns of
+        /// <paramref name="wordsPerColumn"/> words each.
         /// </summary>
-        public static byte[] RenderPng(WordSearchResult puzzle, int minimumWidth = 1280, bool includeWords = true)
+        public static byte[] RenderPng(WordSearchResult puzzle, int minimumWidth = 1280, bool includeWords = true, int wordsPerColumn = 10)
         {
             ArgumentNullException.ThrowIfNull(puzzle);
             int rows = puzzle.Grid.GetLength(0);
@@ -97,20 +98,31 @@ namespace PuzzleGenerator.Services
             using var headerFont = new Font("Segoe UI", Math.Max(18f, cellSize * 0.35f), FontStyle.Bold, GraphicsUnit.Pixel);
             using var wordFont = new Font("Segoe UI", Math.Max(16f, cellSize * 0.3f), FontStyle.Regular, GraphicsUnit.Pixel);
 
-            const string headerText = "Words in this puzzle";
-            var wordList = string.Join(", ", puzzle.Words);
-            int textWidth = width - 2 * Margin;
+            const string headerText = "Words to find";
             var headerSize = SizeF.Empty;
-            var listSize = SizeF.Empty;
+            float lineHeight = 0;
+            float columnWidth = 0;
+            int rowCount = 0;
             if (includeWords)
             {
                 using var measureBitmap = new Bitmap(1, 1);
                 using var measureGraphics = Graphics.FromImage(measureBitmap);
-                headerSize = measureGraphics.MeasureString(headerText, headerFont, textWidth);
-                listSize = measureGraphics.MeasureString(wordList, wordFont, textWidth);
+                headerSize = measureGraphics.MeasureString(headerText, headerFont);
+                if (puzzle.Words.Count > 0)
+                {
+                    lineHeight = measureGraphics.MeasureString("Wg", wordFont).Height;
+                    columnWidth = puzzle.Words
+                        .Select(w => measureGraphics.MeasureString("○ " + w, wordFont).Width)
+                        .Max() + SectionGap;
+                    rowCount = Math.Min(wordsPerColumn, puzzle.Words.Count);
+                    int columnCount = (int)Math.Ceiling(puzzle.Words.Count / (double)wordsPerColumn);
+                    width = Math.Max(width, (int)Math.Ceiling(columnCount * columnWidth) + 2 * Margin);
+                }
             }
             int height = Margin + gridHeight + Margin
-                + (includeWords ? SectionGap + (int)Math.Ceiling(headerSize.Height + listSize.Height) : 0);
+                + (includeWords
+                    ? SectionGap + (int)Math.Ceiling(headerSize.Height + rowCount * lineHeight)
+                    : 0);
 
             using var bitmap = new Bitmap(width, height);
             using var graphics = Graphics.FromImage(bitmap);
@@ -135,8 +147,14 @@ namespace PuzzleGenerator.Services
             {
                 float y = Margin + gridHeight + SectionGap;
                 graphics.DrawString(headerText, headerFont, letterBrush, Margin, y);
-                graphics.DrawString(wordList, wordFont, wordBrush,
-                    new RectangleF(Margin, y + headerSize.Height, textWidth, listSize.Height));
+                float listTop = y + headerSize.Height;
+                for (int i = 0; i < puzzle.Words.Count; i++)
+                {
+                    int column = i / wordsPerColumn;
+                    int row = i % wordsPerColumn;
+                    graphics.DrawString("○ " + puzzle.Words[i], wordFont, wordBrush,
+                        Margin + column * columnWidth, listTop + row * lineHeight);
+                }
             }
 
             using var output = new MemoryStream();

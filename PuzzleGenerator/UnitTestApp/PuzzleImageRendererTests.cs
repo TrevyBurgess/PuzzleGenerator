@@ -39,6 +39,23 @@ namespace UnitTestApp
         }
 
         [TestMethod]
+        public void RenderPng_WordColumns_AddWidthNotHeight()
+        {
+            var five = new WordSearchResult(new char[5, 5], Enumerable.Range(1, 5).Select(i => $"WORD{i}").ToArray());
+            var ten = new WordSearchResult(new char[5, 5], Enumerable.Range(1, 10).Select(i => $"WORD{i}").ToArray());
+            var twenty = new WordSearchResult(new char[5, 5], Enumerable.Range(1, 20).Select(i => $"WORD{i}").ToArray());
+
+            var png5 = PuzzleImageRenderer.RenderPng(five);
+            var png10 = PuzzleImageRenderer.RenderPng(ten);
+            var png20 = PuzzleImageRenderer.RenderPng(twenty);
+
+            // Extra words fill additional columns, not extra rows.
+            Assert.AreEqual(PngHeight(png10), PngHeight(png20));
+            Assert.IsTrue(PngHeight(png5) < PngHeight(png10));
+            Assert.IsTrue(PngWidth(png20) >= 1280, $"width was {PngWidth(png20)}");
+        }
+
+        [TestMethod]
         public void RenderPng_WithoutWordList_OmitsWordSection()
         {
             var withWords = PuzzleImageRenderer.RenderPng(SmallPuzzle(), includeWords: true);

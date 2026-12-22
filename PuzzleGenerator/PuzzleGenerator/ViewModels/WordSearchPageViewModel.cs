@@ -64,10 +64,10 @@ namespace PuzzleGenerator.ViewModels
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(WordListVisibility))]
-        public partial string WordListText { get; set; } = string.Empty;
+        public partial IReadOnlyList<IReadOnlyList<string>> WordListColumns { get; set; } = [];
 
         public Microsoft.UI.Xaml.Visibility WordListVisibility =>
-            string.IsNullOrEmpty(WordListText)
+            WordListColumns.Count == 0
                 ? Microsoft.UI.Xaml.Visibility.Collapsed
                 : Microsoft.UI.Xaml.Visibility.Visible;
 
@@ -120,7 +120,8 @@ namespace PuzzleGenerator.ViewModels
         {
             try
             {
-                await _filePicker.SavePngFileAsync(PuzzleImageRenderer.RenderPng(_puzzle!, includeWords: IncludeWords));
+                await _filePicker.SavePngFileAsync(PuzzleImageRenderer.RenderPng(
+                    _puzzle!, includeWords: IncludeWords, wordsPerColumn: _model.WordsPerColumn));
             }
             catch (Exception ex)
             {
@@ -150,7 +151,10 @@ namespace PuzzleGenerator.ViewModels
             {
                 var puzzle = _generator.Generate(WordsText, (int)Rows, (int)Columns);
                 PuzzleText = WordSearchGenerator.ToText(puzzle.Grid);
-                WordListText = string.Join(", ", puzzle.Words);
+                WordListColumns = puzzle.Words
+                    .Chunk(_model.WordsPerColumn)
+                    .Select(chunk => (IReadOnlyList<string>)chunk)
+                    .ToArray();
                 _puzzle = puzzle;
                 HasPuzzle = true;
                 ErrorMessage = string.Empty;

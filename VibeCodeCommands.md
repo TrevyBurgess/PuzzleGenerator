@@ -28,9 +28,9 @@ Here are some the vibe code commands I used.
 - Remember the Row size and column size
 - When generating the word search puzzle, randomly choose words from the words list. Continue until no words can fit, and then generate what you have. Only use each word once.
 - Don't show error messages if you can't fit all words
-
-- Add checkbox to Word Search page called 'Include words'. When checked, include 'Words in this puzzle' words when saving the png.
-
+- Add checkbox to Word Search page called 'Include words'. When checked, include 'Words to find' words when saving the png. Leave initially unselected. Remember selection
+- Format the words in WordListSection to list words in bullet points. Start by putting the first 10 words into the first column, then the second 10 words, then next.
+- Update saved png to reflect the update list of words
 
 
 
