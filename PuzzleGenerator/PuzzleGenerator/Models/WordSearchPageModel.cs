@@ -15,7 +15,7 @@ namespace PuzzleGenerator.Models
 
         public int DefaultColumns { get; } = 12;
 
-        public int WordsPerColumn { get; } = 10;
+        public int WordsPerColumn { get; } = 12;
 
         public string WordsText { get; } =
             "PUZZLE\nGENERATOR\nWORD\nSEARCH\nGRID\nLETTER\nHIDDEN\nSOLVE";

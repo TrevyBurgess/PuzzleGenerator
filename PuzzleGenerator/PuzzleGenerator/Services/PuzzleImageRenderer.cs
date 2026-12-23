@@ -83,7 +83,7 @@ namespace PuzzleGenerator.Services
         /// list is drawn below the grid as bulleted columns of
         /// <paramref name="wordsPerColumn"/> words each.
         /// </summary>
-        public static byte[] RenderPng(WordSearchResult puzzle, int minimumWidth = 1280, bool includeWords = true, int wordsPerColumn = 10)
+        public static byte[] RenderPng(WordSearchResult puzzle, int minimumWidth = 1280, bool includeWords = true, int wordsPerColumn = 12)
         {
             ArgumentNullException.ThrowIfNull(puzzle);
             int rows = puzzle.Grid.GetLength(0);
