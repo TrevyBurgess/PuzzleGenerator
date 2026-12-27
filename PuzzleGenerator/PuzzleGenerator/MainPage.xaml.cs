@@ -53,6 +53,11 @@ namespace PuzzleGenerator
             ContentFrame.Navigate(typeof(RtfToPngPage));
         }
 
+        private void NavImageEditorButton_Click(object sender, RoutedEventArgs e)
+        {
+            ContentFrame.Navigate(typeof(ImageEditorPage));
+        }
+
         private void NavSettingsButton_Click(object sender, RoutedEventArgs e)
         {
             ContentFrame.Navigate(typeof(SettingsPage));

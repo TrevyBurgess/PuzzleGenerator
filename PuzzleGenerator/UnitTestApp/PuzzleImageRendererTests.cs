@@ -45,9 +45,9 @@ namespace UnitTestApp
             var ten = new WordSearchResult(new char[5, 5], Enumerable.Range(1, 10).Select(i => $"WORD{i}").ToArray());
             var twenty = new WordSearchResult(new char[5, 5], Enumerable.Range(1, 20).Select(i => $"WORD{i}").ToArray());
 
-            var png5 = PuzzleImageRenderer.RenderPng(five);
-            var png10 = PuzzleImageRenderer.RenderPng(ten);
-            var png20 = PuzzleImageRenderer.RenderPng(twenty);
+            var png5 = PuzzleImageRenderer.RenderPng(five, wordsPerColumn: 10);
+            var png10 = PuzzleImageRenderer.RenderPng(ten, wordsPerColumn: 10);
+            var png20 = PuzzleImageRenderer.RenderPng(twenty, wordsPerColumn: 10);
 
             // Extra words fill additional columns, not extra rows.
             Assert.AreEqual(PngHeight(png10), PngHeight(png20));

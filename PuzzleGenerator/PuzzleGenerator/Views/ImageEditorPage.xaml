@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="PuzzleGenerator.Views.ImageEditorPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:PuzzleGenerator.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="16" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="12">
+            <TextBlock
+                x:Name="TitleText"
+                Style="{StaticResource TitleTextBlockStyle}"
+                Text="{x:Bind ViewModel.Title, Mode=OneWay}" />
+
+            <CommandBar
+                x:Name="ImageEditorToolbar"
+                AutomationProperties.Name="Image editor toolbar">
+                <AppBarButton
+                    x:Name="UndoButton"
+                    AutomationProperties.Name="Undo last edit"
+                    Command="{x:Bind ViewModel.UndoCommand}"
+                    Label="Undo"
+                    ToolTipService.ToolTip="Undo (Ctrl+Z)">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE7A7;" />
+                    </AppBarButton.Icon>
+                    <AppBarButton.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="Z" Modifiers="Control" />
+                    </AppBarButton.KeyboardAccelerators>
+                </AppBarButton>
+                <AppBarButton
+                    x:Name="RedoButton"
+                    AutomationProperties.Name="Redo last edit"
+                    Command="{x:Bind ViewModel.RedoCommand}"
+                    Label="Redo"
+                    ToolTipService.ToolTip="Redo (Ctrl+Y)">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE7A6;" />
+                    </AppBarButton.Icon>
+                    <AppBarButton.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="Y" Modifiers="Control" />
+                    </AppBarButton.KeyboardAccelerators>
+                </AppBarButton>
+                <AppBarButton
+                    x:Name="RemoveBackgroundButton"
+                    AutomationProperties.Name="Remove image background"
+                    Command="{x:Bind ViewModel.RemoveBackgroundCommand}"
+                    Label="Remove background">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE75C;" />
+                    </AppBarButton.Icon>
+                </AppBarButton>
+            </CommandBar>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="LoadImageButton"
+                    AutomationProperties.Name="Load image file"
+                    Command="{x:Bind ViewModel.LoadImageCommand}"
+                    Content="Load image…" />
+                <Button
+                    x:Name="SaveImageButton"
+                    AutomationProperties.Name="Save image file"
+                    Command="{x:Bind ViewModel.SaveImageCommand}"
+                    Content="Save image…" />
+            </StackPanel>
+
+            <TextBlock
+                x:Name="FileNameText"
+                AutomationProperties.LiveSetting="Polite"
+                Style="{StaticResource BodyStrongTextBlockStyle}"
+                Text="{x:Bind ViewModel.FileName, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.FileNameVisibility, Mode=OneWay}" />
+
+            <TextBlock
+                x:Name="ErrorText"
+                AutomationProperties.LiveSetting="Assertive"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border
+            Grid.Row="1"
+            AutomationProperties.Name="Image canvas"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1">
+            <ScrollViewer
+                x:Name="CanvasScrollViewer"
+                HorizontalScrollBarVisibility="Auto"
+                HorizontalScrollMode="Enabled"
+                VerticalScrollBarVisibility="Auto"
+                VerticalScrollMode="Enabled"
+                ZoomMode="Enabled">
+                <Canvas x:Name="ImageCanvas" Background="White">
+                    <Image
+                        x:Name="LoadedImage"
+                        AutomationProperties.Name="Loaded image"
+                        Stretch="None" />
+                </Canvas>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Page>

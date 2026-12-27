@@ -27,6 +27,8 @@ namespace GuiTestApp
             Assert.IsNotNull(VisualTreeSearch.FindDescendant<Button>(page, "NavHomeButton"));
             Assert.IsNotNull(VisualTreeSearch.FindDescendant<Button>(page, "NavWordSearchButton"));
             Assert.IsNotNull(VisualTreeSearch.FindDescendant<Button>(page, "NavSodukoButton"));
+            Assert.IsNotNull(VisualTreeSearch.FindDescendant<Button>(page, "NavRtfToPngButton"));
+            Assert.IsNotNull(VisualTreeSearch.FindDescendant<Button>(page, "NavImageEditorButton"));
             Assert.IsNotNull(VisualTreeSearch.FindDescendant<Button>(page, "NavSettingsButton"));
             Assert.IsNotNull(VisualTreeSearch.FindDescendant<SplitView>(page, "RootSplitView"));
         }

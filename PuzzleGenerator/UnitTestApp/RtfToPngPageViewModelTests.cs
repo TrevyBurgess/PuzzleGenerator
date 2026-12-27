@@ -123,6 +123,14 @@ namespace UnitTestApp
                     ? Task.FromException<(string Name, string Text)?>(_exception)
                     : Task.FromResult(_rtf);
 
+            public Task<(string Name, byte[] Data)?> PickImageFileAsync() =>
+                _exception is not null
+                    ? Task.FromException<(string Name, byte[] Data)?>(_exception)
+                    : Task.FromResult<(string Name, byte[] Data)?>(null);
+
+            public Task<bool> SaveImageFileAsync(byte[] imageData, string suggestedName, string extension) =>
+                _exception is not null ? Task.FromException<bool>(_exception) : Task.FromResult(true);
+
             public Task<bool> SaveTextFileAsync(string text) =>
                 _exception is not null ? Task.FromException<bool>(_exception) : Task.FromResult(true);
 

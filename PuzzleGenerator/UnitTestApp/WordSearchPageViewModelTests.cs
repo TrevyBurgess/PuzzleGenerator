@@ -116,21 +116,24 @@ namespace UnitTestApp
         }
 
         [TestMethod]
-        public void GenerateCommand_MoreThanTenWords_SplitsIntoColumnsOfTen()
+        public void GenerateCommand_MoreWordsThanFitColumn_SplitsIntoColumns()
         {
+            // WordsPerColumn is 12; 25 words -> columns of 12, 12, and 1.
             var viewModel = new WordSearchPageViewModel
             {
-                WordsText = "A\nB\nC\nD\nE\nF\nG\nH\nI\nJ\nK\nL",
+                WordsText = string.Join('\n', Enumerable.Range(0, 25).Select(i => ((char)('A' + i)).ToString())),
                 Rows = 30,
                 Columns = 30
             };
 
             viewModel.GenerateCommand.Execute(null);
 
-            Assert.AreEqual(2, viewModel.WordListColumns.Count);
+            Assert.AreEqual(3, viewModel.WordListColumns.Count);
             Assert.IsTrue(viewModel.WordListColumns[0].SequenceEqual(
-                new[] { "A", "B", "C", "D", "E", "F", "G", "H", "I", "J" }));
-            Assert.IsTrue(viewModel.WordListColumns[1].SequenceEqual(new[] { "K", "L" }));
+                new[] { "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L" }));
+            Assert.IsTrue(viewModel.WordListColumns[1].SequenceEqual(
+                new[] { "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X" }));
+            Assert.IsTrue(viewModel.WordListColumns[2].SequenceEqual(new[] { "Y" }));
         }
 
         [TestMethod]
@@ -324,6 +327,14 @@ namespace UnitTestApp
                 _exception is not null
                     ? Task.FromException<(string Name, string Text)?>(_exception)
                     : Task.FromResult<(string Name, string Text)?>(null);
+
+            public Task<(string Name, byte[] Data)?> PickImageFileAsync() =>
+                _exception is not null
+                    ? Task.FromException<(string Name, byte[] Data)?>(_exception)
+                    : Task.FromResult<(string Name, byte[] Data)?>(null);
+
+            public Task<bool> SaveImageFileAsync(byte[] imageData, string suggestedName, string extension) =>
+                _exception is not null ? Task.FromException<bool>(_exception) : Task.FromResult(true);
 
             public Task<bool> SaveTextFileAsync(string text)
             {

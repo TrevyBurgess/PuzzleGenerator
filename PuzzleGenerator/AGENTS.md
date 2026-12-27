@@ -8,7 +8,7 @@ WinUI 3 desktop app. .NET 10, Windows App SDK 1.8, single-project MSIX packaging
   - `App.xaml(.cs)` — entry point; statics `App.Window`, `App.DispatcherQueue`, `App.WindowHandle` for interop
   - `MainWindow.xaml(.cs)` — shell window (Mica backdrop, `TitleBar`, root `Frame`); keep it thin
   - `MainPage.xaml(.cs)` — primary page; add new UI as sibling pages (`Views/`), not in MainWindow
-  - `Views/` — `HomePage`, `WordSearchPage`, `SodukoPage`, `RtfToPngPage`, `SettingsPage`; each implements `ITitledPage` and gets a `Nav*Button` in `MainPage.xaml`
+  - `Views/` — `HomePage`, `WordSearchPage`, `SodukoPage`, `RtfToPngPage`, `ImageEditorPage`, `SettingsPage`; each implements `ITitledPage` and gets a `Nav*Button` in `MainPage.xaml`
   - `Services/` — puzzle engines `WordSearchGenerator`, `SudokuGenerator` (dig-to-unique-solution; its `CountSolutions` solver uses fewest-candidates-first cell ordering — first-empty ordering is too slow for uniqueness proofs), image renderers `PuzzleImageRenderer`/`RtfImageRenderer`, and picker/settings services. `RtfImageRenderer` supports the common RTF subset (font/color tables, styles, sizes, paragraphs) rather than full RTF objects/images
   - `ViewModels/` — view models using CommunityToolkit.Mvvm source generators
 - `UnitTestApp/` — MSTest project; runs via `dotnet test` or VS Test Explorer
@@ -32,6 +32,7 @@ WinUI 3 desktop app. .NET 10, Windows App SDK 1.8, single-project MSIX packaging
 - ViewModels use `[ObservableProperty]` partial properties and `[RelayCommand]` (CommunityToolkit.Mvvm 8.4+)
 - Prefer compiled `{x:Bind}` bindings over `{Binding}`
 - Theme resources are WinUI 3 names, not UWP — e.g. `SystemFillColorCriticalBrush` for error text (`TextErrorThemeBrush` is UWP-only and throws XamlParseException at page load). `Frame.Navigate` reports page-ctor failures via `NavigationFailed` (logged in `MainPage`), not `UnhandledException`
+- `AppBarButton.Icon` needs a nested `<FontIcon Glyph="&#xE…;"/>` in WASDK 1.8: the `Icon="SymbolName"` string shortcut compiles but throws XamlParseException at page load, and a nested `<SymbolIcon>` crashes XamlCompiler pass2 silently
 - Add unit tests in `UnitTestApp/` when business logic is introduced
 - Window position/size persist via `Services/WindowPlacementService` (LocalSettings keys `WindowPosition*/WindowWidth/Height`); saved on `AppWindow.Changed`, restored in `OnLaunched` before `Activate`, skipped when off all displays
 - Word Search Rows/Columns and the Include-words-in-PNG flag persist via `Services/WordSearchSettingsService` (LocalSettings `WordSearchRows/Columns/WordSearchIncludeWords`); the page passes `LocalSettings.Values` into the VM — same pattern for future persisted settings
