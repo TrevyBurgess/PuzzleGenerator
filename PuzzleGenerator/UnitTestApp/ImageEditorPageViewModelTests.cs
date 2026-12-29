@@ -6,7 +6,7 @@ namespace UnitTestApp
     [TestClass]
     public class ImageEditorPageViewModelTests
     {
-        private static readonly byte[] s_pngBytes = { 0x89, (byte)'P', (byte)'N', (byte)'G', 1, 2, 3 };
+        private static readonly byte[] s_pngBytes = MakePng();
 
         [TestMethod]
         public void Title_ReturnsImageEditor()
@@ -206,6 +206,106 @@ namespace UnitTestApp
 
             viewModel.RemoveBackgroundCommand.Execute(null);
 
+            Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.ErrorMessage));
+            Assert.IsFalse(viewModel.UndoCommand.CanExecute(null));
+        }
+
+        [TestMethod]
+        public async Task ResizeImage_AfterLoad_ResizesAndPushesHistory()
+        {
+            var original = MakePng();
+            var viewModel = new ImageEditorPageViewModel(new StubFilePicker(("photo.jpg", original)));
+            await viewModel.LoadImageCommand.ExecuteAsync(null);
+
+            viewModel.ResizeImage(6, 2);
+
+            Assert.AreEqual((6, 2), ImageResizer.GetDimensions(viewModel.ImageData!));
+            Assert.AreEqual(6, viewModel.ImageWidth);
+            Assert.AreEqual(2, viewModel.ImageHeight);
+            Assert.AreEqual("photo.png", viewModel.FileName);
+            Assert.IsTrue(viewModel.UndoCommand.CanExecute(null));
+            Assert.IsTrue(string.IsNullOrEmpty(viewModel.ErrorMessage));
+
+            viewModel.UndoCommand.Execute(null);
+
+            Assert.AreSequenceEqual(original, viewModel.ImageData);
+            Assert.AreEqual("photo.jpg", viewModel.FileName);
+        }
+
+        [TestMethod]
+        public async Task ResizeImage_InvalidSize_SetsErrorAndKeepsImage()
+        {
+            var original = MakePng();
+            var viewModel = new ImageEditorPageViewModel(new StubFilePicker(("photo.png", original)));
+            await viewModel.LoadImageCommand.ExecuteAsync(null);
+
+            viewModel.ResizeImage(0, 0);
+
+            Assert.AreSequenceEqual(original, viewModel.ImageData);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.ErrorMessage));
+            Assert.IsFalse(viewModel.UndoCommand.CanExecute(null));
+        }
+
+        [TestMethod]
+        public async Task LoadImage_SetsDimensions()
+        {
+            var viewModel = new ImageEditorPageViewModel(new StubFilePicker(("photo.png", MakePng())));
+            await viewModel.LoadImageCommand.ExecuteAsync(null);
+
+            Assert.AreEqual(4, viewModel.ImageWidth);
+            Assert.AreEqual(4, viewModel.ImageHeight);
+        }
+
+        [TestMethod]
+        public async Task FillAt_NotArmed_DoesNothing()
+        {
+            var original = MakePng();
+            var viewModel = new ImageEditorPageViewModel(new StubFilePicker(("photo.png", original)));
+            await viewModel.LoadImageCommand.ExecuteAsync(null);
+
+            viewModel.FillAt(1, 1);
+
+            Assert.AreSequenceEqual(original, viewModel.ImageData);
+            Assert.IsFalse(viewModel.UndoCommand.CanExecute(null));
+        }
+
+        [TestMethod]
+        public async Task FillAt_Armed_FillsRegionAndPushesHistory()
+        {
+            var original = MakePng();
+            var viewModel = new ImageEditorPageViewModel(new StubFilePicker(("photo.jpg", original)))
+            {
+                IsFillMode = true,
+                FillColor = Windows.UI.Color.FromArgb(255, 0, 0, 255)
+            };
+            await viewModel.LoadImageCommand.ExecuteAsync(null);
+
+            viewModel.FillAt(0, 0);
+
+            using var result = new System.Drawing.Bitmap(new MemoryStream(viewModel.ImageData!));
+            Assert.AreEqual(System.Drawing.Color.Blue.ToArgb(), result.GetPixel(0, 0).ToArgb());
+            Assert.AreEqual("photo.png", viewModel.FileName);
+            Assert.IsTrue(viewModel.UndoCommand.CanExecute(null));
+
+            viewModel.UndoCommand.Execute(null);
+
+            Assert.AreSequenceEqual(original, viewModel.ImageData);
+            Assert.AreEqual("photo.jpg", viewModel.FileName);
+        }
+
+        [TestMethod]
+        public async Task FillAt_OutOfBounds_SetsErrorAndKeepsImage()
+        {
+            var original = MakePng();
+            var viewModel = new ImageEditorPageViewModel(new StubFilePicker(("photo.png", original)))
+            {
+                IsFillMode = true
+            };
+            await viewModel.LoadImageCommand.ExecuteAsync(null);
+
+            viewModel.FillAt(99, 99);
+
+            Assert.AreSequenceEqual(original, viewModel.ImageData);
             Assert.IsFalse(string.IsNullOrWhiteSpace(viewModel.ErrorMessage));
             Assert.IsFalse(viewModel.UndoCommand.CanExecute(null));
         }

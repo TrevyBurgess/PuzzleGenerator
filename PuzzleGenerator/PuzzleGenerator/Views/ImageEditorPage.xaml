@@ -50,6 +50,17 @@
                     </AppBarButton.KeyboardAccelerators>
                 </AppBarButton>
                 <AppBarButton
+                    x:Name="ResizeButton"
+                    AutomationProperties.Name="Change image resolution"
+                    Click="ResizeButton_Click"
+                    IsEnabled="{x:Bind ViewModel.HasImage, Mode=OneWay}"
+                    Label="Resize"
+                    ToolTipService.ToolTip="Change resolution">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xE740;" />
+                    </AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton
                     x:Name="RemoveBackgroundButton"
                     AutomationProperties.Name="Remove image background"
                     Command="{x:Bind ViewModel.RemoveBackgroundCommand}"
@@ -57,6 +68,49 @@
                     <AppBarButton.Icon>
                         <FontIcon Glyph="&#xE75C;" />
                     </AppBarButton.Icon>
+                </AppBarButton>
+            </CommandBar>
+
+            <CommandBar
+                x:Name="EditToolbar"
+                AutomationProperties.Name="Edit toolbar">
+                <CommandBar.Content>
+                    <TextBlock
+                        Margin="8,0"
+                        VerticalAlignment="Center"
+                        FontWeight="SemiBold"
+                        Text="Edit" />
+                </CommandBar.Content>
+                <AppBarToggleButton
+                    x:Name="FillButton"
+                    AutomationProperties.Name="Fill tool"
+                    IsChecked="{x:Bind ViewModel.IsFillMode, Mode=TwoWay}"
+                    IsEnabled="{x:Bind ViewModel.HasImage, Mode=OneWay}"
+                    Label="Fill"
+                    ToolTipService.ToolTip="Fill: pick a color, then click a region to fill it">
+                    <AppBarToggleButton.Icon>
+                        <FontIcon Glyph="&#xE771;" />
+                    </AppBarToggleButton.Icon>
+                </AppBarToggleButton>
+                <AppBarButton
+                    x:Name="FillColorButton"
+                    AutomationProperties.Name="Choose fill color"
+                    IsEnabled="{x:Bind ViewModel.HasImage, Mode=OneWay}"
+                    Label="Fill color"
+                    ToolTipService.ToolTip="Choose fill color">
+                    <AppBarButton.Icon>
+                        <FontIcon
+                            Glyph="&#xE790;"
+                            Foreground="{x:Bind ViewModel.FillColorBrush, Mode=OneWay}" />
+                    </AppBarButton.Icon>
+                    <AppBarButton.Flyout>
+                        <Flyout>
+                            <ColorPicker
+                                AutomationProperties.Name="Fill color picker"
+                                Color="{x:Bind ViewModel.FillColor, Mode=TwoWay}"
+                                IsAlphaEnabled="False" />
+                        </Flyout>
+                    </AppBarButton.Flyout>
                 </AppBarButton>
             </CommandBar>
 
@@ -104,9 +158,34 @@
                     <Image
                         x:Name="LoadedImage"
                         AutomationProperties.Name="Loaded image"
-                        Stretch="None" />
+                        Stretch="None"
+                        Tapped="LoadedImage_Tapped" />
                 </Canvas>
             </ScrollViewer>
         </Border>
+
+        <ContentDialog
+            x:Name="ResizeDialog"
+            CloseButtonText="Cancel"
+            DefaultButton="Primary"
+            PrimaryButtonText="Resize"
+            Title="Change resolution">
+            <StackPanel Spacing="8">
+                <NumberBox
+                    x:Name="ResizeWidthBox"
+                    AutomationProperties.Name="New width in pixels"
+                    Header="Width"
+                    Maximum="10000"
+                    Minimum="1"
+                    SpinButtonPlacementMode="Inline" />
+                <NumberBox
+                    x:Name="ResizeHeightBox"
+                    AutomationProperties.Name="New height in pixels"
+                    Header="Height"
+                    Maximum="10000"
+                    Minimum="1"
+                    SpinButtonPlacementMode="Inline" />
+            </StackPanel>
+        </ContentDialog>
     </Grid>
 </Page>

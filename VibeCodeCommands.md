@@ -32,8 +32,6 @@ Here are some the vibe code commands I used.
 - Format the words in WordListSection to list words in bullet points. Start by putting the first 10 words into the first column, then the second 10 words, then next.
 - Update saved png to reflect the update list of words
 
-
-
 # Games - Soduko
 
 - Add a page called 'Soduko'. When generate button is pressed, generate a Soduko puzzle. Make sure it has a unique solution
@@ -47,6 +45,16 @@ Here are some the vibe code commands I used.
 
 - Add a page called 'RTF to PNG. Add a button to load a RTF file to the page.
 - Add a save button to page called 'generate PNG'. When pressed, generate and save a png of the RTF document.
+
+# Image editor
+
+- Add a page called 'Image Editor'. Add a button to load image files onto a canvas
+- Add a toolbar to the top of 'Image Editor' page. Add a button to toolbar to remove background of loaded
+- Add an undo and redo button to the 'Image Editor' toolbar. This will manage state for the loaded images
+- Add a button to the toolbar of 'Image Editor'. When clicked, allow user to change the resolution
+- Add a second toolbar to top of 'Image Editor' called 'Edit'. Add a fill button called fill. This will act like a standard fill button on painting apps such as Microsoft Paint.
+
+
 
 
 

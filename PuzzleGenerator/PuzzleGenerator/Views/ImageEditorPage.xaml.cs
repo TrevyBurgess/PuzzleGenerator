@@ -24,6 +24,32 @@ namespace PuzzleGenerator.Views
             InitializeComponent();
         }
 
+        private async void ResizeButton_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+        {
+            ResizeWidthBox.Value = ViewModel.ImageWidth;
+            ResizeHeightBox.Value = ViewModel.ImageHeight;
+            if (await ResizeDialog.ShowAsync() != ContentDialogResult.Primary)
+            {
+                return;
+            }
+            if (double.IsNaN(ResizeWidthBox.Value) || double.IsNaN(ResizeHeightBox.Value))
+            {
+                ViewModel.ErrorMessage = "Enter a width and height in pixels.";
+                return;
+            }
+            ViewModel.ResizeImage((int)ResizeWidthBox.Value, (int)ResizeHeightBox.Value);
+        }
+
+        private void LoadedImage_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+        {
+            if (!ViewModel.IsFillMode)
+            {
+                return;
+            }
+            var point = e.GetPosition(LoadedImage);
+            ViewModel.FillAt((int)point.X, (int)point.Y);
+        }
+
         private async void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName != nameof(ViewModel.ImageData))

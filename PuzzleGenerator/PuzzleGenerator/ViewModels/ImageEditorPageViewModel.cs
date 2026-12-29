@@ -55,6 +55,26 @@ namespace PuzzleGenerator.ViewModels
         [NotifyCanExecuteChangedFor(nameof(RedoCommand))]
         public partial bool CanRedo { get; set; }
 
+        /// <summary>Pixel width of the loaded image.</summary>
+        [ObservableProperty]
+        public partial int ImageWidth { get; set; }
+
+        /// <summary>Pixel height of the loaded image.</summary>
+        [ObservableProperty]
+        public partial int ImageHeight { get; set; }
+
+        /// <summary>True while the fill tool is armed and canvas taps apply it.</summary>
+        [ObservableProperty]
+        public partial bool IsFillMode { get; set; }
+
+        /// <summary>Color the fill tool applies.</summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(FillColorBrush))]
+        public partial Windows.UI.Color FillColor { get; set; } = Windows.UI.Color.FromArgb(255, 255, 0, 0);
+
+        /// <summary>Brush previewing <see cref="FillColor"/> on the toolbar swatch.</summary>
+        public Microsoft.UI.Xaml.Media.SolidColorBrush FillColorBrush => new(FillColor);
+
         [RelayCommand(CanExecute = nameof(HasImage))]
         private async Task SaveImageAsync()
         {
@@ -97,26 +117,86 @@ namespace PuzzleGenerator.ViewModels
             }
         }
 
+        /// <summary>
+        /// Flood-fills the region connected to (<paramref name="x"/>,
+        /// <paramref name="y"/>) with <see cref="FillColor"/>, pushing the prior
+        /// state for undo. No-op unless the fill tool is armed.
+        /// </summary>
+        public void FillAt(int x, int y)
+        {
+            if (!IsFillMode || ImageData is null)
+            {
+                return;
+            }
+            try
+            {
+                var color = System.Drawing.Color.FromArgb(FillColor.A, FillColor.R, FillColor.G, FillColor.B);
+                var filled = ImageFloodFill.Fill(ImageData, x, y, color);
+                _undoStack.Push((ImageData, FileName));
+                _redoStack.Clear();
+                ImageData = filled;
+                FileName = System.IO.Path.ChangeExtension(FileName, ".png");
+                CanUndo = true;
+                CanRedo = false;
+                ErrorMessage = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+                ErrorMessage = $"Could not fill the image: {ex.Message}";
+            }
+        }
+
         [RelayCommand(CanExecute = nameof(CanUndo))]
         private void Undo()
         {
             _redoStack.Push((ImageData!, FileName));
-            var (data, name) = _undoStack.Pop();
-            ImageData = data;
-            FileName = name;
+            ApplyState(_undoStack.Pop());
             CanUndo = _undoStack.Count > 0;
             CanRedo = true;
+        }
+
+        /// <summary>
+        /// Resizes the loaded image to <paramref name="width"/> x
+        /// <paramref name="height"/> pixels, pushing the prior state for undo.
+        /// Called by the view after the resize dialog is confirmed.
+        /// </summary>
+        public void ResizeImage(int width, int height)
+        {
+            try
+            {
+                var resized = ImageResizer.Resize(ImageData!, width, height);
+                _undoStack.Push((ImageData!, FileName));
+                _redoStack.Clear();
+                ImageData = resized;
+                FileName = System.IO.Path.ChangeExtension(FileName, ".png");
+                ImageWidth = width;
+                ImageHeight = height;
+                CanUndo = true;
+                CanRedo = false;
+                ErrorMessage = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+                ErrorMessage = $"Could not resize the image: {ex.Message}";
+            }
         }
 
         [RelayCommand(CanExecute = nameof(CanRedo))]
         private void Redo()
         {
             _undoStack.Push((ImageData!, FileName));
-            var (data, name) = _redoStack.Pop();
-            ImageData = data;
-            FileName = name;
+            ApplyState(_redoStack.Pop());
             CanUndo = true;
             CanRedo = _redoStack.Count > 0;
+        }
+
+        private void ApplyState((byte[] Data, string Name) state)
+        {
+            ImageData = state.Data;
+            FileName = state.Name;
+            (ImageWidth, ImageHeight) = ImageResizer.GetDimensions(state.Data);
         }
 
         [RelayCommand]
@@ -129,6 +209,7 @@ namespace PuzzleGenerator.ViewModels
                 {
                     FileName = picked.Value.Name;
                     ImageData = picked.Value.Data;
+                    (ImageWidth, ImageHeight) = ImageResizer.GetDimensions(picked.Value.Data);
                     HasImage = true;
                     ErrorMessage = string.Empty;
                     _undoStack.Clear();
